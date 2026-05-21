@@ -95,16 +95,11 @@ import dj_database_url
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-if os.environ.get('RENDER'):
-    db_path = '/var/data/db.sqlite3'
-else:
-    db_path = BASE_DIR / 'db.sqlite3'
-
-DATABASE_URL = config('DATABASE_URL', default=f"sqlite:///{db_path}")
+DATABASE_URL = config('DATABASE_URL')
 
 DATABASES = {
     'default': dj_database_url.parse(DATABASE_URL)
-}
+}   
 AUTH_USER_MODEL = 'accounts.User'
 from datetime import timedelta
 

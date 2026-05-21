@@ -348,15 +348,13 @@
                 <option value="Night">🌙 Night</option>
               </select>
             </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Start</label>
-                <input id="shift-start" type="datetime-local" class="form-control" required/>
-              </div>
-              <div class="form-group">
-                <label class="form-label">End</label>
-                <input id="shift-end" type="datetime-local" class="form-control" required/>
-              </div>
+            <div class="form-group">
+              <label class="form-label">Start Time</label>
+              <input id="shift-start" type="datetime-local" class="form-control" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">End Time</label>
+              <input id="shift-end" type="datetime-local" class="form-control" required/>
             </div>
             <button type="submit" class="btn-primary-custom" style="width:100%;background:linear-gradient(135deg,#10B981,#059669);">
               <i class="fas fa-calendar-check"></i> Assign Shift
@@ -1682,7 +1680,7 @@ async function populateSchedulingDropdowns() {
   const bulkDr = document.getElementById('bulk-dr');
   
   if (filter) {
-    const options = allDoctors.map(d => `<option value="${d.id}">${d.user_name}</option>`).join('');
+    const options = allDoctors.map(d => `<option value="${d.id}">${d.username}</option>`).join('');
     filter.innerHTML = '<option value="">All Doctors</option>' + options;
     if (settingsDr) settingsDr.innerHTML = '<option value="">- Select Doctor -</option>' + options;
     if (bulkDr) bulkDr.innerHTML = '<option value="">- Select Doctor -</option>' + options;
