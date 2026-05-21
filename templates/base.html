@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SmartHospital{% endblock %}</title>
+  <meta name="description" content="Smart Hospital Management System — streamlined patient care and clinical workflows."/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <!-- FullCalendar CDN -->
+  <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+  <!-- Chart.js CDN -->
+  <script src='https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js'></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fas fa-hospital-user"></i></div>
+      <div class="brand-text">
+        <div class="brand-name">SmartHospital</div>
+        <div class="brand-sub">Management System</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- populated by JS -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="u-avatar" id="sidebar-avatar">U</div>
+        <div>
+          <div class="u-name"  id="sidebar-username">Loading...</div>
+          <div class="u-role"  id="sidebar-role">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrapper" id="main-wrapper">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+        <span class="page-title">{% block page_title %}Dashboard{% endblock %}</span>
+      </div>
+      <div class="topbar-right">
+        <!-- AUTH BUTTONS -->
+        <div id="auth-links" style="display: none; gap: 10px; align-items: center;">
+          <a href="/login/" class="btn-sm" style="background: rgba(79,127,255,0.1); color: var(--primary); font-weight: 600;"><i class="fas fa-sign-in-alt"></i> Login</a>
+          <a href="/register/" class="btn-sm blue" style="font-weight: 600;"><i class="fas fa-user-plus"></i> Register</a>
+        </div>
+        
+        <!-- LOGGED IN USER INFO -->
+        <div id="user-info" style="display: flex; gap: 15px; align-items: center;">
+          {% comment %} <div class="topbar-icon-btn" title="Notifications">
+            <i class="fas fa-bell"></i>
+            <span class="notif-dot"></span>
+          </div> {% endcomment %}
+          <div class="topbar-user">
+            <div class="u-avatar-sm" id="topbar-avatar">U</div>
+            <span class="topbar-username" id="topbar-user-name">User</span>
+          </div>
+          <button class="btn-logout" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content-area" id="main-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="{% static 'js/app.js' %}"></script>
+<script>
+// ===== SIDEBAR NAV BY ROLE =====
+const NAV = {
+  patient: [
+    { icon: 'fa-th-large',       label: 'Dashboard',       tab: 'tab-overview' },
+    { icon: 'fa-user',           label: 'My Profile',      tab: 'tab-profile'  },
+    { icon: 'fa-calendar-plus',  label: 'Book Appointment',tab: 'tab-book'     },
+    { icon: 'fa-calendar-check', label: 'My Appointments', tab: 'tab-appts'    },
+    { icon: 'fa-file-medical',   label: 'Prescriptions',   tab: 'tab-rx'       },
+    { icon: 'fa-receipt',        label: 'Bills',           tab: 'tab-bills'    },
+  ],
+  doctor: [
+    { icon: 'fa-th-large',       label: 'Dashboard',       tab: 'tab-overview' },
+    { icon: 'fa-user-md',        label: 'My Profile',      tab: 'tab-profile'  },
+    { icon: 'fa-calendar-check', label: 'Appointments',    tab: 'tab-appts'    },
+    { icon: 'fa-clock',          label: 'Availability',    tab: 'tab-avail'    },
+    { icon: 'fa-prescription',   label: 'Prescriptions',   tab: 'tab-rx'       },
+    { icon: 'fa-file-invoice-dollar', label: 'Billing',   tab: 'tab-billing'  },
+  ],
+  admin: [
+    { icon: 'fa-th-large',            label: 'Dashboard',    tab: 'tab-overview'  },
+    { icon: 'fa-microchip',           label: 'Monitoring',   tab: 'tab-monitoring'},
+    { icon: 'fa-users',               label: 'Patients',     tab: 'tab-patients'  },
+    { icon: 'fa-user-md',             label: 'Doctors',      tab: 'tab-doctors'   },
+    { icon: 'fa-user-shield',         label: 'Staff',        tab: 'tab-staff'     },
+    { icon: 'fa-file-invoice-dollar', label: 'Revenue',      tab: 'tab-billing'   },
+    { icon: 'fa-pills',               label: 'Inventory',    tab: 'tab-inventory' },
+    { icon: 'fa-bed',                 label: 'Beds',         tab: 'tab-beds'      },
+  ],
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!getToken()) {
+    document.getElementById('auth-links').style.display = 'flex';
+    document.getElementById('user-info').style.display = 'none';
+    document.getElementById('sidebar-nav').innerHTML = '<div style="padding: 20px; color: #94A3B8; font-size: 13px;">Please log in to access the dashboard.</div>';
+    return;
+  }
+  
+  populateTopbar();
+  initSidebarToggle();
+
+  const role = getRole();
+  const nav  = document.getElementById('sidebar-nav');
+  if (nav && NAV[role]) {
+    nav.innerHTML = `<div class="nav-section-title">Menu</div>` +
+      NAV[role].map((item, i) =>
+        `<button class="nav-item ${i===0?'active':''}" data-tab="${item.tab}" onclick="sidebarNav(this,'${item.tab}')">
+          <i class="fas ${item.icon}"></i> ${item.label}
+        </button>`
+      ).join('');
+  }
+  initTabs();
+
+  // Auto-load the first tab's data
+  const firstTab = document.querySelector('.tab-btn');
+  if (firstTab) {
+    const tabId = firstTab.dataset.tab;
+    if (typeof loadTabData === 'function') loadTabData(tabId);
+  }
+});
+
+function sidebarNav(el, tab) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  // Activate the matching tab button + pane
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+  if (btn) btn.classList.add('active');
+  const pane = document.getElementById(tab);
+  if (pane) pane.classList.add('active');
+  // Sync sidebar highlight
+  if (typeof loadTabData === 'function') loadTabData(tab);
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

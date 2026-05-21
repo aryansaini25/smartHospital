@@ -1,0 +1,460 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartHospital — Where Healing Feels Like Home</title>
+  <meta name="description" content="SmartHospital is a modern healthcare platform — book appointments, manage prescriptions, and streamline clinical care digitally."/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+</head>
+<body style="background:white;">
+
+<!-- ===== NAVBAR ===== -->
+<nav class="home-nav" id="home-nav">
+  <div class="home-nav-inner">
+    <a href="/" class="home-nav-brand">
+      <div class="brand-icon"><i class="fas fa-hospital-user"></i></div>
+      <span>SmartHospital</span>
+    </a>
+    <div class="home-nav-links">
+      <a href="#specialties">Specialties</a>
+      <a href="#why">Why Choose Us</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#cta">Get Started</a>
+    </div>
+    <div class="home-nav-actions">
+      <a href="/login/"><button class="btn-login"><i class="fas fa-sign-in-alt"></i> Log In</button></a>
+      <a href="/register/"><button class="btn-cta">Register <i class="fas fa-arrow-right"></i></button></a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO — SPLIT LAYOUT ===== -->
+<section class="home-hero">
+  <div class="hero-split">
+    <!-- LEFT TEXT -->
+    <div class="hero-text">
+      <div class="hero-badge"><i class="fas fa-star" style="color:#F59E0B;"></i> #1 Hospital Platform</div>
+      <h1>Where Healing<br/>Feels Like <em>Home</em></h1>
+      <p>Start your journey to better health. Find the right doctor, book appointments, and manage your entire healthcare experience — all in one modern platform.</p>
+      <div class="hero-btns">
+        <a href="/register/" class="hero-btn-primary"><i class="fas fa-rocket"></i> Get Started</a>
+        <a href="#specialties" class="hero-btn-outline"><i class="fas fa-play-circle"></i> Learn More</a>
+      </div>
+      <!-- Trust bar -->
+      <div class="hero-trust">
+        <div class="hero-avatars">
+          <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=80&h=80&fit=crop&crop=face" alt="Doctor 1"/>
+          <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=80&h=80&fit=crop&crop=face" alt="Doctor 2"/>
+          <img src="https://images.unsplash.com/photo-1594824476967-48c8b964d8ba?w=80&h=80&fit=crop&crop=face" alt="Doctor 3"/>
+          <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=80&h=80&fit=crop&crop=face" alt="Doctor 4"/>
+        </div>
+        <div class="hero-trust-text"><strong>1,000+</strong> doctors trust SmartHospital</div>
+      </div>
+    </div>
+
+    <!-- RIGHT IMAGE -->
+    <div class="hero-visual">
+      <div class="hero-image-main">
+        <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?w=700&h=500&fit=crop" alt="Doctor consulting patient"/>
+      </div>
+
+      <!-- Floating Card 1 -->
+      <div class="hero-float-card card-1">
+        <div class="float-icon" style="background:#ECFDF5;color:#10B981;"><i class="fas fa-calendar-check"></i></div>
+        <div class="float-val">2,400+</div>
+        <div class="float-lbl">Appointments</div>
+      </div>
+
+      <!-- Floating Card 2 -->
+      <div class="hero-float-card card-2">
+        <div class="float-icon" style="background:#EEF3FF;color:#4F7FFF;"><i class="fas fa-user-md"></i></div>
+        <div class="float-val">180+</div>
+        <div class="float-lbl">Expert Doctors</div>
+      </div>
+
+      <!-- Floating Card 3 -->
+      <div class="hero-float-card card-3">
+        <div class="float-icon" style="background:#F5F3FF;color:#8B5CF6;"><i class="fas fa-star"></i></div>
+        <div class="float-val">4.9★</div>
+        <div class="float-lbl">Patient Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TRUSTED BY ===== -->
+<section class="home-section" style="padding:40px 32px;">
+  <div style="text-align:center;margin-bottom:20px;">
+    <span style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Trusted by Leading Healthcare Partners</span>
+  </div>
+  <div class="partners-strip">
+    <div class="partner-logo"><i class="fas fa-shield-alt"></i> MedSafe</div>
+    <div class="partner-logo"><i class="fas fa-heartbeat"></i> CardioCare</div>
+    <div class="partner-logo"><i class="fas fa-flask"></i> BioLab</div>
+    <div class="partner-logo"><i class="fas fa-hospital"></i> CityHealth</div>
+    <div class="partner-logo"><i class="fas fa-pills"></i> PharmaTrust</div>
+    <div class="partner-logo"><i class="fas fa-dna"></i> GenomePlus</div>
+  </div>
+</section>
+
+<!-- ===== SPECIALTIES ===== -->
+<section class="home-section" id="specialties">
+  <div class="section-header reveal">
+    <div class="section-badge"><i class="fas fa-stethoscope"></i> Our Specialties</div>
+    <h2>An Ecosystem for Clinical Excellence</h2>
+    <p>We offer a wide range of specialist services, each backed by experienced doctors and modern tools.</p>
+  </div>
+  <div class="specialties-grid">
+    <div class="specialty-card reveal delay-1">
+      <div class="specialty-icon" style="background:#FFEEF0;color:#EF4444;"><i class="fas fa-heartbeat"></i></div>
+      <h4>Cardiac Care</h4>
+      <p>Heart health specialists</p>
+    </div>
+    <div class="specialty-card reveal delay-2">
+      <div class="specialty-icon" style="background:#EEF3FF;color:#4F7FFF;"><i class="fas fa-brain"></i></div>
+      <h4>Neurology</h4>
+      <p>Brain & nervous system</p>
+    </div>
+    <div class="specialty-card reveal delay-3">
+      <div class="specialty-icon" style="background:#FFF7ED;color:#F59E0B;"><i class="fas fa-bone"></i></div>
+      <h4>Orthopedics</h4>
+      <p>Bone & joint care</p>
+    </div>
+    <div class="specialty-card reveal delay-4">
+      <div class="specialty-icon" style="background:#ECFDF5;color:#10B981;"><i class="fas fa-eye"></i></div>
+      <h4>Eye Care</h4>
+      <p>Vision specialists</p>
+    </div>
+    <div class="specialty-card reveal delay-5">
+      <div class="specialty-icon" style="background:#F5F3FF;color:#8B5CF6;"><i class="fas fa-lungs"></i></div>
+      <h4>Pulmonology</h4>
+      <p>Respiratory care</p>
+    </div>
+    <div class="specialty-card reveal delay-6">
+      <div class="specialty-icon" style="background:#FEF2F2;color:#EF4444;"><i class="fas fa-tooth"></i></div>
+      <h4>Dental Care</h4>
+      <p>Oral health experts</p>
+    </div>
+    <div class="specialty-card reveal delay-1">
+      <div class="specialty-icon" style="background:#FFFBEB;color:#D97706;"><i class="fas fa-baby"></i></div>
+      <h4>Pediatrics</h4>
+      <p>Child healthcare</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS BANNER ===== -->
+<section class="home-section reveal" id="stats">
+  <div class="stats-banner">
+    <div class="stats-row">
+      <div class="stat-block">
+        <div class="num" data-target="10">0</div>
+        <div class="lbl">Years of Excellence</div>
+      </div>
+      <div class="stat-block">
+        <div class="num" data-target="1000">0</div>
+        <div class="lbl">Expert Medical Staff</div>
+      </div>
+      <div class="stat-block">
+        <div class="num" data-target="50000">0</div>
+        <div class="lbl">Happy Patients</div>
+      </div>
+      <div class="stat-block">
+        <div class="num" data-target="15">0</div>
+        <div class="lbl">Years Trusted Pharmacy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== IMAGE + TEXT: PERSONALIZED CARE ===== -->
+<div class="img-text-split reveal-left">
+  <div class="img-text-img">
+    <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=700&h=500&fit=crop" alt="Doctor with patient"/>
+  </div>
+  <div class="img-text-content reveal-right">
+    <div class="section-badge"><i class="fas fa-hand-holding-medical"></i> Personalized Care</div>
+    <h3>Personalized Care, Transformed</h3>
+    <p>Every patient is unique. Our platform connects you with the right specialist based on your needs, tracks your medical history, and ensures seamless follow-ups.</p>
+    <div class="img-text-features">
+      <div class="img-text-feature">
+        <i style="background:#EEF3FF;color:#4F7FFF;" class="fas fa-search"></i>
+        Search doctors by specialization
+      </div>
+      <div class="img-text-feature">
+        <i style="background:#ECFDF5;color:#10B981;" class="fas fa-history"></i>
+        Complete medical history tracking
+      </div>
+      <div class="img-text-feature">
+        <i style="background:#F5F3FF;color:#8B5CF6;" class="fas fa-bell"></i>
+        Smart appointment reminders
+      </div>
+    </div>
+    <a href="/register/" class="hero-btn-primary" style="display:inline-flex;"><i class="fas fa-arrow-right"></i> Get Started Free</a>
+  </div>
+</div>
+
+<!-- ===== IMAGE + TEXT: TECHNOLOGY (REVERSED) ===== -->
+<div class="img-text-split reverse" style="background:#F8FBFF;padding-top:80px;padding-bottom:80px;max-width:100%;">
+  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;padding:0 32px;" class="img-text-split" style="padding:0;">
+    <div class="img-text-img reveal-right">
+      <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=700&h=500&fit=crop" alt="Modern medical technology"/>
+    </div>
+    <div class="img-text-content reveal-left">
+      <div class="section-badge"><i class="fas fa-laptop-medical"></i> Technology</div>
+      <h3>Advanced Medical Technology</h3>
+      <p>Our digital infrastructure uses the latest in secure API design, real-time data processing, and role-based access to deliver a premium healthcare experience.</p>
+      <div class="img-text-features">
+        <div class="img-text-feature">
+          <i style="background:#FFFBEB;color:#D97706;" class="fas fa-shield-alt"></i>
+          JWT-secured authentication
+        </div>
+        <div class="img-text-feature">
+          <i style="background:#FEF2F2;color:#EF4444;" class="fas fa-tachometer-alt"></i>
+          Real-time dashboard analytics
+        </div>
+        <div class="img-text-feature">
+          <i style="background:#EEF3FF;color:#4F7FFF;" class="fas fa-mobile-alt"></i>
+          Fully responsive on all devices
+        </div>
+      </div>
+      <a href="#why" class="hero-btn-outline" style="display:inline-flex;"><i class="fas fa-info-circle"></i> Learn More</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== IMAGE GALLERY ===== -->
+<div style="max-width:1200px;margin:0 auto;padding:60px 32px 20px;">
+  <div class="section-header reveal">
+    <div class="section-badge"><i class="fas fa-images"></i> Our Facility</div>
+    <h2>World-Class Infrastructure</h2>
+    <p>Take a glimpse inside our state-of-the-art hospital facilities.</p>
+  </div>
+</div>
+<div class="img-gallery">
+  <div class="img-gallery-item reveal delay-1">
+    <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=500&h=300&fit=crop" alt="Hospital lobby"/>
+    <div class="img-gallery-label"><i class="fas fa-hospital" style="margin-right:6px;"></i> Modern Lobby</div>
+  </div>
+  <div class="img-gallery-item reveal delay-2">
+    <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=500&h=300&fit=crop" alt="Operation theater"/>
+    <div class="img-gallery-label"><i class="fas fa-procedures" style="margin-right:6px;"></i> Operation Theater</div>
+  </div>
+  <div class="img-gallery-item reveal delay-3">
+    <img src="https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?w=500&h=300&fit=crop" alt="Laboratory"/>
+    <div class="img-gallery-label"><i class="fas fa-flask" style="margin-right:6px;"></i> Diagnostic Lab</div>
+  </div>
+</div>
+
+<!-- ===== WHY CHOOSE US ===== -->
+<section id="why" style="background:#F8FBFF;padding:80px 0;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 32px;">
+    <div class="section-header reveal">
+      <div class="section-badge"><i class="fas fa-award"></i> Why Choose Us</div>
+      <h2>Why Choose SmartHospital?</h2>
+      <p>A patient-centric platform designed to reduce confusion and help clinics deliver better care digitally.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal delay-1">
+        <div class="why-card-icon" style="background:#EEF3FF;color:#4F7FFF;"><i class="fas fa-calendar-check"></i></div>
+        <h4>Easy Appointment Booking</h4>
+        <p>Browse available doctors, pick a time slot, and book your appointment in seconds — no phone calls needed.</p>
+      </div>
+      <div class="why-card reveal delay-2">
+        <div class="why-card-icon" style="background:#ECFDF5;color:#10B981;"><i class="fas fa-file-medical-alt"></i></div>
+        <h4>Digital Prescriptions</h4>
+        <p>Doctors write prescriptions digitally after each consultation. Patients can view their full history anytime.</p>
+      </div>
+      <div class="why-card reveal delay-3">
+        <div class="why-card-icon" style="background:#F5F3FF;color:#8B5CF6;"><i class="fas fa-receipt"></i></div>
+        <h4>Automated Billing</h4>
+        <p>Bills are generated automatically with consultation fees, medicine charges, and totals — no manual errors.</p>
+      </div>
+      <div class="why-card reveal delay-1">
+        <div class="why-card-icon" style="background:#FFFBEB;color:#D97706;"><i class="fas fa-shield-alt"></i></div>
+        <h4>Secure & Private</h4>
+        <p>JWT-based authentication with role-based access ensures that patient data stays private and secure.</p>
+      </div>
+      <div class="why-card reveal delay-2">
+        <div class="why-card-icon" style="background:#FEF2F2;color:#EF4444;"><i class="fas fa-user-md"></i></div>
+        <h4>Doctor Availability</h4>
+        <p>Doctors set their own schedules. Patients only see real open slots — zero chance of double booking.</p>
+      </div>
+      <div class="why-card reveal delay-3">
+        <div class="why-card-icon" style="background:#EEF3FF;color:#3B82F6;"><i class="fas fa-chart-line"></i></div>
+        <h4>Admin Dashboard</h4>
+        <p>Admins get full oversight — monitor doctors, patients, and system health from a single panel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="home-section" id="testimonials">
+  <div class="section-header reveal">
+    <div class="section-badge"><i class="fas fa-quote-left"></i> Testimonials</div>
+    <h2>Voices of Trust From Our Patients</h2>
+    <p>Hear what our patients and doctors say about the SmartHospital experience.</p>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal delay-1">
+      <div class="testimonial-stars">
+        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+      </div>
+      <p class="testimonial-text">Booking an appointment was incredibly easy. I found the right specialist within minutes, and the entire process from consultation to prescription was seamless.</p>
+      <div class="testimonial-author">
+        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face" alt="Sarah"/>
+        <div>
+          <div class="testimonial-author-name">Sarah Johnson</div>
+          <div class="testimonial-author-role">Patient — Cardiology</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal delay-2">
+      <div class="testimonial-stars">
+        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+      </div>
+      <p class="testimonial-text">As a doctor, SmartHospital lets me manage my schedule, write prescriptions, and generate bills — all from one beautiful dashboard. Highly recommended!</p>
+      <div class="testimonial-author">
+        <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=80&h=80&fit=crop&crop=face" alt="Dr. Patel"/>
+        <div>
+          <div class="testimonial-author-name">Dr. Rajesh Patel</div>
+          <div class="testimonial-author-role">Neurologist — 12 yrs exp.</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal delay-3">
+      <div class="testimonial-stars">
+        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+      </div>
+      <p class="testimonial-text">The automated billing system saved us hours of manual work. Patient data is organized beautifully, and the admin panel gives us complete system oversight.</p>
+      <div class="testimonial-author">
+        <img src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=80&h=80&fit=crop&crop=face" alt="Admin"/>
+        <div>
+          <div class="testimonial-author-name">Priya Sharma</div>
+          <div class="testimonial-author-role">Hospital Administrator</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA WITH IMAGE BACKGROUND ===== -->
+<section class="cta-image-banner" id="cta">
+  <div class="home-cta-inner reveal">
+    <h2>Your Health, It's Our Priority</h2>
+    <p>Whether you're a patient seeking care, a doctor managing your practice, or an admin overseeing operations — SmartHospital has you covered.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px;">
+      <a href="/register/" class="hero-btn-primary"><i class="fas fa-rocket"></i> Create Your Account</a>
+      <a href="/login/" class="hero-btn-outline" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.4);color:white;"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="home-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <div class="brand-icon" style="width:32px;height:32px;font-size:14px;"><i class="fas fa-hospital-user"></i></div>
+        <span>SmartHospital</span>
+      </div>
+      <p>A modern, scalable healthcare management system built with Django REST Framework. Simplifying clinical workflows for everyone.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Platform</h5>
+      <a href="#specialties">Specialties</a>
+      <a href="#why">Features</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="/login/">Dashboard</a>
+    </div>
+    <div class="footer-col">
+      <h5>Quick Links</h5>
+      <a href="/login/">Patient Login</a>
+      <a href="/login/">Doctor Login</a>
+      <a href="/register/">Register</a>
+      <a href="/admin/">Admin Panel</a>
+    </div>
+    <div class="footer-col">
+      <h5>Contact</h5>
+      <a href="#"><i class="fas fa-envelope" style="margin-right:6px;"></i> info@smarthospital.com</a>
+      <a href="#"><i class="fas fa-phone" style="margin-right:6px;"></i> +61 450 636 538</a>
+      <a href="#"><i class="fas fa-map-marker-alt" style="margin-right:6px;"></i> melbourne,australia</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 SmartHospital. All rights reserved.</span>
+    <span>Built with Django &hearts; REST Framework</span>
+  </div>
+</footer>
+
+<!-- Scroll to top -->
+<button class="scroll-top" id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <i class="fas fa-chevron-up"></i>
+</button>
+
+<script>
+// ===== NAVBAR SCROLL EFFECT =====
+const nav = document.getElementById('home-nav');
+const scrollBtn = document.getElementById('scroll-top');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+  scrollBtn.classList.toggle('visible', window.scrollY > 400);
+});
+
+// ===== SMOOTH SCROLL =====
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ===== SCROLL REVEAL =====
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+  revealObserver.observe(el);
+});
+
+// ===== ANIMATED COUNTER =====
+let counterDone = false;
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !counterDone) {
+      counterDone = true;
+      document.querySelectorAll('[data-target]').forEach(el => {
+        const target = +el.getAttribute('data-target');
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+            el.textContent = target >= 1000 ? (target / 1000).toFixed(0) + 'K+' : target + '+';
+          } else {
+            el.textContent = Math.floor(current).toLocaleString();
+          }
+        }, 16);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+const statsSection = document.getElementById('stats');
+if (statsSection) counterObserver.observe(statsSection);
+</script>
+</body>
+</html>

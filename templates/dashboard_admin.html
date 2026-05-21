@@ -1,0 +1,1816 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard — SmartHospital{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- TAB NAVIGATION -->
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="tab-overview">  <i class="fas fa-th-large"></i> Overview</button>
+  <button class="tab-btn"        data-tab="tab-monitoring"><i class="fas fa-microchip"></i> Live Monitoring</button>
+  <button class="tab-btn"        data-tab="tab-patients">  <i class="fas fa-users"></i> Patients</button>
+  <button class="tab-btn"        data-tab="tab-doctors">   <i class="fas fa-user-md"></i> Doctors</button>
+  <button class="tab-btn"        data-tab="tab-staff">     <i class="fas fa-user-shield"></i> Staff</button>
+  <button class="tab-btn"        data-tab="tab-scheduling"><i class="fas fa-calendar-alt"></i> Scheduling</button>
+  <button class="tab-btn"        data-tab="tab-billing">   <i class="fas fa-file-invoice-dollar"></i> Revenue</button>
+  <button class="tab-btn"        data-tab="tab-inventory"> <i class="fas fa-pills"></i> Inventory</button>
+  <button class="tab-btn"        data-tab="tab-beds">      <i class="fas fa-bed"></i> Beds</button>
+</div>
+
+<!-- ===== OVERVIEW ===== -->
+<div class="tab-pane active" id="tab-overview">
+  <div class="welcome-banner">
+    <h2>Admin Control Center 🛡️</h2>
+    <p>Welcome back, <strong><span id="admin-name">Administrator</span></strong>. Managing hospital operations and infrastructure.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+      <div>
+        <div class="stat-label">Total Patients</div>
+        <div class="stat-value" id="admin-stat-patients">0</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-user-md"></i></div>
+      <div>
+        <div class="stat-label">Total Doctors</div>
+        <div class="stat-value" id="admin-stat-doctors">0</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-stethoscope"></i></div>
+      <div>
+        <div class="stat-label">Specializations</div>
+        <div class="stat-value" id="admin-stat-specs">0</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+      <div>
+        <div class="stat-label">Active Slots</div>
+        <div class="stat-value" id="admin-stat-slots">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px;">
+    <!-- Recent Doctors -->
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-user-md" style="color:#4F7FFF;margin-right:8px;"></i>Medical Staff Overview</span>
+        <button class="btn-sm blue" onclick="document.querySelector('[data-tab=tab-doctors]').click()">View All</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Doctor</th><th>Specialization</th><th>Fee</th><th>Exp.</th></tr></thead>
+          <tbody id="admin-dr-preview"><tr><td colspan="4"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Patients -->
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-users" style="color:#4F7FFF;margin-right:8px;"></i>Registered Patients</span>
+        <button class="btn-sm blue" onclick="document.querySelector('[data-tab=tab-patients]').click()">View All</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Patient</th><th>Gender</th><th>Address</th></tr></thead>
+          <tbody id="admin-pt-preview"><tr><td colspan="3"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LIVE MONITORING (USP) ===== -->
+<div class="tab-pane" id="tab-monitoring">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div>
+      <h3 style="margin:0;color:#1A2240;">Live Hospital Pulse ⚡</h3>
+      <p style="margin:4px 0 0;font-size:14px;color:#64748B;">Real-time alerts, vitals, and infrastructure monitoring.</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-primary-custom" onclick="simulateVitals()" style="background:linear-gradient(135deg,#FF4B2B,#FF416C);"><i class="fas fa-bolt"></i> Simulate Emergency</button>
+      <button class="btn-primary-custom btn-sm" onclick="loadMonitoringData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="card-box" style="grid-column:1/-1;">
+      <div class="card-header" style="background:#FFF1F1;border-bottom-color:#FFDCDC;">
+        <span class="card-title" style="color:#DC2626;"><i class="fas fa-exclamation-triangle"></i> Emergency Alerts</span>
+        <span id="alert-count" class="badge badge-cancelled">0 Active</span>
+      </div>
+      <div id="alerts-container" class="card-body" style="padding:15px;display:grid;gap:10px;">
+        <div class="empty-state"><p>No active alerts. System stable.</p></div>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-procedures"></i> Bed Occupancy</span>
+      </div>
+      <div id="beds-grid" class="card-body" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(60px, 1fr));gap:10px;padding:20px;">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-pills"></i> Inventory Status</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Stock</th><th>Status</th></tr></thead>
+          <tbody id="inventory-body"><tr><td colspan="3"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-box" style="grid-column:1/-1;">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-bed" style="color:#4F7FFF;margin-right:8px;"></i>Bed Management & Admissions</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Patient</th><th>Status</th><th>Current Bed</th><th>Assign New Bed</th></tr></thead>
+          <tbody id="bed-mgmt-body"><tr><td colspan="4"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-box" style="grid-column:1/-1;">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-heartbeat"></i> Patient Vitals Feed</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Patient</th><th>Heart Rate</th><th>Oxygen %</th><th>Temp</th><th>BP</th><th>Time</th></tr></thead>
+          <tbody id="vitals-body"><tr><td colspan="6"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PATIENTS ===== -->
+<div class="tab-pane" id="tab-patients">
+  <div class="card-box">
+    <div class="card-header">
+      <span class="card-title"><i class="fas fa-users" style="color:#4F7FFF;margin-right:8px;"></i>All Registered Patients</span>
+      <span id="patient-count" style="font-size:12px;color:#94A3B8;"></span>
+    </div>
+    <div style="padding:16px 22px;border-bottom:1px solid #E2EAF8;">
+      <input id="patient-search" type="text" class="form-control" placeholder="🔍 Search patients by username..." style="max-width:360px;" oninput="filterPatients()"/>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Patient</th><th>Age</th><th>Gender</th><th>Address</th><th>Medical History</th></tr></thead>
+        <tbody id="patients-body"><tr><td colspan="6"><div class="spinner"></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DOCTORS ===== -->
+<div class="tab-pane" id="tab-doctors">
+  <div class="card-box">
+    <div class="card-header">
+      <span class="card-title"><i class="fas fa-user-md" style="color:#4F7FFF;margin-right:8px;"></i>All Medical Staff</span>
+      <span id="doctor-count" style="font-size:12px;color:#94A3B8;"></span>
+    </div>
+    <div style="padding:16px 22px;border-bottom:1px solid #E2EAF8;">
+      <input id="doctor-search" type="text" class="form-control" placeholder="🔍 Search doctors by name or specialization..." style="max-width:400px;" oninput="filterDoctors()"/>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Doctor</th><th>Specialization</th><th>Experience</th><th>Fee</th><th>Availability</th></tr></thead>
+        <tbody id="doctors-body"><tr><td colspan="6"><div class="spinner"></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STAFF MANAGEMENT ===== -->
+<div class="tab-pane" id="tab-staff">
+
+  <!-- Stats Row -->
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-user-md"></i></div>
+      <div><div class="stat-label">Total Doctors</div><div class="stat-value" id="staff-stat-doctors">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-building"></i></div>
+      <div><div class="stat-label">Departments</div><div class="stat-value" id="staff-stat-depts">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-clock"></i></div>
+      <div><div class="stat-label">Active Shifts</div><div class="stat-value" id="staff-stat-shifts">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="fas fa-stethoscope"></i></div>
+      <div><div class="stat-label">Specializations</div><div class="stat-value" id="staff-stat-specs">—</div></div>
+    </div>
+  </div>
+
+  <!-- Main Layout: Table + Right Panel -->
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start;">
+
+    <!-- Left: Doctor / Staff Table -->
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-users" style="color:#4F7FFF;margin-right:8px;"></i>Medical Staff Directory</span>
+        <div style="display:flex;gap:8px;">
+          <input id="staff-search" type="text" class="form-control" style="width:180px;padding:6px 12px;font-size:13px;" placeholder="Search staff..." oninput="filterStaffTable()"/>
+          <button class="btn-sm blue" onclick="loadStaffManagementData()"><i class="fas fa-sync-alt"></i></button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Specialization</th>
+              <th>Department</th>
+              <th>Fee</th>
+              <th>Exp.</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="staff-doctors-body">
+            <tr><td colspan="6"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Departments Sub-section -->
+      <div style="border-top:1px solid #EEF3FF;margin-top:4px;">
+        <div class="card-header" style="padding:16px 20px;">
+          <span class="card-title"><i class="fas fa-building" style="color:#8B5CF6;margin-right:8px;"></i>Departments</span>
+          <button class="btn-sm" style="background:#F5F3FF;color:#8B5CF6;" onclick="loadDepartments()"><i class="fas fa-sync-alt"></i></button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Description</th></tr></thead>
+            <tbody id="staff-depts-body"><tr><td colspan="2"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Action Panel -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+
+      <!-- Add Doctor -->
+      <div class="card-box">
+        <div class="card-header" style="background:linear-gradient(135deg,rgba(79,127,255,0.08),rgba(79,127,255,0.02));border-bottom:1px solid #E2EAF8;">
+          <span class="card-title" style="color:#4F7FFF;"><i class="fas fa-user-plus" style="margin-right:8px;"></i>Add Doctor</span>
+        </div>
+        <div class="card-body">
+          <form id="doctor-reg-form" onsubmit="createDoctor(event)">
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input id="dr-username" type="text" class="form-control" placeholder="dr_smith" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input id="dr-email" type="email" class="form-control" placeholder="smith@hospital.com" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input id="dr-password" type="password" class="form-control" placeholder="••••••••" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Department</label>
+              <select id="dr-dept" class="form-control">
+                <option value="">— Select Department —</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary-custom" style="width:100%;" id="dr-reg-btn">
+              <i class="fas fa-user-plus"></i> Create Doctor
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Add Department -->
+      <div class="card-box">
+        <div class="card-header" style="background:linear-gradient(135deg,rgba(139,92,246,0.08),rgba(139,92,246,0.02));border-bottom:1px solid #E2EAF8;">
+          <span class="card-title" style="color:#8B5CF6;"><i class="fas fa-building" style="margin-right:8px;"></i>Add Department</span>
+        </div>
+        <div class="card-body">
+          <form id="dept-form" onsubmit="createDepartment(event)">
+            <div class="form-group">
+              <label class="form-label">Department Name</label>
+              <input id="dept-name" type="text" class="form-control" placeholder="e.g. Cardiology" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea id="dept-desc" class="form-control" rows="2" placeholder="Brief description..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary-custom" style="width:100%;background:linear-gradient(135deg,#8B5CF6,#7C3AED);">
+              <i class="fas fa-plus"></i> Add Department
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Assign Shift -->
+      <div class="card-box">
+        <div class="card-header" style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(16,185,129,0.02));border-bottom:1px solid #E2EAF8;">
+          <span class="card-title" style="color:#10B981;"><i class="fas fa-clock" style="margin-right:8px;"></i>Assign Shift</span>
+        </div>
+        <div class="card-body">
+          <form id="shift-form" onsubmit="createShift(event)">
+            <div class="form-group">
+              <label class="form-label">Staff Member</label>
+              <select id="shift-staff" class="form-control" required>
+                <option value="">— Select Staff —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Department</label>
+              <select id="shift-dept" class="form-control" required>
+                <option value="">— Select Department —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Shift Type</label>
+              <select id="shift-type" class="form-control" required>
+                <option value="Morning">🌅 Morning</option>
+                <option value="Evening">🌇 Evening</option>
+                <option value="Night">🌙 Night</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Start</label>
+                <input id="shift-start" type="datetime-local" class="form-control" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">End</label>
+                <input id="shift-end" type="datetime-local" class="form-control" required/>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-custom" style="width:100%;background:linear-gradient(135deg,#10B981,#059669);">
+              <i class="fas fa-calendar-check"></i> Assign Shift
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== SCHEDULING ===== -->
+<div class="tab-pane" id="tab-scheduling">
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;">
+    <!-- Calendar Card -->
+    <div class="card-box" style="padding: 20px;">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-calendar-alt" style="color:#4F7FFF;margin-right:8px;"></i>Master Schedule</span>
+        <div style="display:flex;gap:10px;">
+          <select id="schedule-doctor-filter" class="form-control" style="width:180px;padding:5px;" onchange="refreshCalendar()">
+            <option value="">All Doctors</option>
+          </select>
+        </div>
+      </div>
+      <div id='calendar' style="margin-top: 15px; background: white; border-radius: 8px;"></div>
+    </div>
+
+    <!-- Right Panel: Quick Info & Slot Settings -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card-box">
+        <div class="card-header"><span class="card-title"><i class="fas fa-info-circle"></i> On-Duty Now</span></div>
+        <div class="card-body" id="on-duty-list" style="padding: 10px;">
+          <div class="spinner"></div>
+        </div>
+      </div>
+      
+      <div class="card-box">
+        <div class="card-header"><span class="card-title"><i class="fas fa-user-clock"></i> Slot Settings</span></div>
+        <div class="card-body">
+          <p style="font-size: 12px; color: #64748B; margin-bottom: 10px;">Configure doctor's default consultation duration.</p>
+          <div class="form-group">
+            <label class="form-label">Doctor</label>
+            <select id="slot-settings-doctor" class="form-control" onchange="loadDoctorSlotSettings()">
+              <option value="">- Select Doctor -</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Duration (Minutes)</label>
+            <select id="slot-duration-input" class="form-control">
+              <option value="15">15 Minutes</option>
+              <option value="30">30 Minutes</option>
+              <option value="45">45 Minutes</option>
+              <option value="60">1 Hour</option>
+            </select>
+          </div>
+          <button class="btn-primary-custom" style="width:100%;" onclick="saveSlotSettings()">Save Settings</button>
+        </div>
+      </div><!-- end Slot Settings card-box -->
+
+      <div class="card-box" style="margin-top: 20px;">
+        <div class="card-header"><span class="card-title"><i class="fas fa-magic"></i> Bulk Schedule</span></div>
+        <div class="card-body">
+          <p style="font-size: 12px; color: #64748B; margin-bottom: 10px;">Generate daily shifts for a selected period.</p>
+          <div class="form-group">
+            <label class="form-label">Doctor</label>
+            <select id="bulk-dr" class="form-control">
+              <option value="">- Select Doctor -</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Shift Type</label>
+            <select id="bulk-type" class="form-control">
+              <option value="Morning">Morning (09:00 - 17:00)</option>
+              <option value="Evening">Evening (14:00 - 22:00)</option>
+              <option value="Night">Night (22:00 - 06:00)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">From Date</label>
+              <input id="bulk-from" type="date" class="form-control"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">To Date</label>
+              <input id="bulk-to" type="date" class="form-control"/>
+            </div>
+          </div>
+          <button class="btn-primary-custom" style="width:100%; background: linear-gradient(135deg,#8B5CF6,#6D28D9);" onclick="generateBulkShifts()">
+            <i class="fas fa-magic"></i> Generate Schedule
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BILLING & REVENUE ===== -->
+<div class="tab-pane" id="tab-billing">
+  <!-- Header -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div>
+      <h3 style="margin:0;color:#1A2240;">Revenue Management 💰</h3>
+      <p style="margin:4px 0 0;font-size:14px;color:#64748B;">Track billing, collections, and outstanding payments.</p>
+    </div>
+    <button class="btn-primary-custom btn-sm" onclick="loadRevenue()"><i class="fas fa-sync-alt"></i> Refresh</button>
+  </div>
+
+  <!-- KPI Stats -->
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+    <div class="stat-card" style="background:linear-gradient(135deg,#4F7FFF,#6B8EFF);color:white;">
+      <div class="stat-icon" style="background:rgba(255,255,255,0.2);"><i class="fas fa-file-invoice-dollar" style="color:white;"></i></div>
+      <div>
+        <div class="stat-label" style="color:rgba(255,255,255,0.8);">Total Billed</div>
+        <div class="stat-value" id="rev-billed" style="color:white;">—</div>
+      </div>
+    </div>
+    <div class="stat-card" style="background:linear-gradient(135deg,#10B981,#059669);color:white;">
+      <div class="stat-icon" style="background:rgba(255,255,255,0.2);"><i class="fas fa-check-circle" style="color:white;"></i></div>
+      <div>
+        <div class="stat-label" style="color:rgba(255,255,255,0.8);">Collected</div>
+        <div class="stat-value" id="rev-collected" style="color:white;">—</div>
+      </div>
+    </div>
+    <div class="stat-card" style="background:linear-gradient(135deg,#F59E0B,#D97706);color:white;">
+      <div class="stat-icon" style="background:rgba(255,255,255,0.2);"><i class="fas fa-exclamation-circle" style="color:white;"></i></div>
+      <div>
+        <div class="stat-label" style="color:rgba(255,255,255,0.8);">Outstanding</div>
+        <div class="stat-value" id="rev-outstanding" style="color:white;">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-percentage"></i></div>
+      <div>
+        <div class="stat-label">Collection Rate</div>
+        <div class="stat-value" id="rev-rate" style="color:#8B5CF6;">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div style="display:grid;grid-template-columns:1.8fr 1fr;gap:24px;margin-bottom:20px;">
+    <!-- Monthly Revenue Chart -->
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-chart-bar" style="color:#4F7FFF;margin-right:8px;"></i>Monthly Revenue (Last 6 Months)</span>
+      </div>
+      <div class="card-body" style="padding:20px;">
+        <canvas id="revenueChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Invoice Status Donut -->
+    <div class="card-box">
+      <div class="card-header"><span class="card-title"><i class="fas fa-chart-pie" style="color:#4F7FFF;margin-right:8px;"></i>Invoice Status</span></div>
+      <div class="card-body" style="padding:16px;display:flex;flex-direction:column;align-items:center;">
+        <canvas id="invoiceDonut" height="170" style="max-width:170px;"></canvas>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;width:100%;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1A2240;font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:#10B981;display:inline-block;"></span>Paid</span>
+            <span style="font-size:16px;font-weight:800;color:#10B981;" id="rev-paid">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1A2240;font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:#4F7FFF;display:inline-block;"></span>Partial</span>
+            <span style="font-size:16px;font-weight:800;color:#4F7FFF;" id="rev-partial">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1A2240;font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:#F59E0B;display:inline-block;"></span>Pending</span>
+            <span style="font-size:16px;font-weight:800;color:#F59E0B;" id="rev-pending">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Bills Table + Payment Method -->
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:24px;margin-bottom:20px;">
+    <!-- All Invoices -->
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-file-alt" style="color:#4F7FFF;margin-right:8px;"></i>All Invoices</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Invoice #</th><th>Patient</th><th>Doctor</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="rev-bills-body"><tr><td colspan="6"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Payment Method + Recent Payments -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card-box">
+        <div class="card-header"><span class="card-title"><i class="fas fa-credit-card" style="color:#4F7FFF;margin-right:8px;"></i>By Payment Method</span></div>
+        <div class="card-body" id="rev-methods"><div class="spinner"></div></div>
+      </div>
+      <div class="card-box">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-history" style="color:#4F7FFF;margin-right:8px;"></i>Recent Payments</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Amount</th><th>Method</th><th>Date</th></tr></thead>
+            <tbody id="rev-payments-body"><tr><td colspan="3"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== INVENTORY MANAGEMENT ===== -->
+<div class="tab-pane" id="tab-inventory">
+  <!-- Header -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div>
+      <h3 style="margin:0;color:#1A2240;">Inventory Management 💊</h3>
+      <p style="margin:4px 0 0;font-size:14px;color:#64748B;">Track medicine stock, ICU supplies, and equipment across all departments.</p>
+    </div>
+    <button class="btn-primary-custom btn-sm" onclick="loadInventory()"><i class="fas fa-sync-alt"></i> Refresh</button>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-boxes"></i></div>
+      <div><div class="stat-label">Total Items</div><div class="stat-value" id="inv-total">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div>
+      <div><div class="stat-label">Low Stock</div><div class="stat-value" id="inv-low">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#FEF2F2;"><i class="fas fa-skull-crossbones" style="color:#EF4444;"></i></div>
+      <div><div class="stat-label">Critical</div><div class="stat-value" id="inv-critical">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#F5F3FF;"><i class="fas fa-times-circle" style="color:#8B5CF6;"></i></div>
+      <div><div class="stat-label">Out of Stock</div><div class="stat-value" id="inv-out">—</div></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;margin-top:4px;">
+    <!-- Main Table -->
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-pills" style="color:#4F7FFF;margin-right:8px;"></i>Medicine Stock</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="inv-search" type="text" class="form-control" style="width:160px;padding:6px 10px;font-size:13px;" placeholder="Search..." oninput="filterInventory()"/>
+          <select id="inv-filter-cat" class="form-control" style="width:130px;padding:6px;font-size:13px;" onchange="filterInventory()">
+            <option value="">All Categories</option>
+            <option>Medicine</option><option>ICU Supply</option><option>Emergency</option>
+            <option>Equipment</option><option>Consumable</option>
+          </select>
+          <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="inv-filter-low" onchange="filterInventory()"> Low Stock Only
+          </label>
+          <button class="btn-sm blue" onclick="loadInventory()"><i class="fas fa-sync-alt"></i></button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Threshold</th><th>Supplier</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="inv-body"><tr><td colspan="8"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add Item Form -->
+    <div class="card-box">
+      <div class="card-header"><span class="card-title"><i class="fas fa-plus-circle" style="color:#10B981;margin-right:8px;"></i>Add Item</span></div>
+      <div class="card-body">
+        <form onsubmit="addInventoryItem(event)">
+          <div class="form-group">
+            <label class="form-label">Item Name</label>
+            <input id="inv-name" class="form-control" required placeholder="e.g. Paracetamol"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select id="inv-cat" class="form-control" required>
+              <option>Medicine</option><option>ICU Supply</option><option>Emergency</option>
+              <option>Equipment</option><option>Consumable</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Quantity</label>
+              <input id="inv-qty" type="number" min="0" class="form-control" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Alert Threshold</label>
+              <input id="inv-thresh" type="number" min="0" class="form-control" value="10" required/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Unit</label>
+              <input id="inv-unit" class="form-control" value="units" placeholder="units/ml/mg"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Batch #</label>
+              <input id="inv-batch2" class="form-control" placeholder="B-001"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Supplier</label>
+            <input id="inv-supplier" class="form-control" placeholder="Supplier name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiry Date</label>
+            <input id="inv-expiry2" type="date" class="form-control"/>
+          </div>
+          <button type="submit" class="btn-primary-custom" style="width:100%;background:linear-gradient(135deg,#10B981,#059669);">
+            <i class="fas fa-plus"></i> Add to Stock
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BED MANAGEMENT ===== -->
+<div class="tab-pane" id="tab-beds">
+  <!-- Header -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div>
+      <h3 style="margin:0;color:#1A2240;">Bed Management 🛏️</h3>
+      <p style="margin:4px 0 0;font-size:14px;color:#64748B;">Monitor bed occupancy, ward availability and patient assignments.</p>
+    </div>
+    <button class="btn-primary-custom btn-sm" onclick="loadBeds()"><i class="fas fa-sync-alt"></i> Refresh</button>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px;">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-bed"></i></div>
+      <div><div class="stat-label">Total Beds</div><div class="stat-value" id="bed-total">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+      <div><div class="stat-label">Available</div><div class="stat-value" id="bed-available">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="fas fa-user-injured"></i></div>
+      <div><div class="stat-label">Occupied</div><div class="stat-value" id="bed-occupied">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-bookmark"></i></div>
+      <div><div class="stat-label">Reserved</div><div class="stat-value" id="bed-reserved">—</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#FEF2F2;"><i class="fas fa-tools" style="color:#EF4444;"></i></div>
+      <div><div class="stat-label">Maintenance</div><div class="stat-value" id="bed-maintenance">—</div></div>
+    </div>
+  </div>
+
+  <!-- Ward Occupancy Bars -->
+  <div class="card-box" style="margin-bottom:20px;">
+    <div class="card-header">
+      <span class="card-title"><i class="fas fa-chart-bar" style="color:#4F7FFF;margin-right:8px;"></i>Ward Occupancy</span>
+      <span style="font-size:13px;color:#64748B;">Overall: <strong id="bed-pct">—</strong>% occupied</span>
+    </div>
+    <div class="card-body" id="ward-bars" style="display:grid;gap:16px;padding:20px;"></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;">
+    <!-- Bed Table -->
+    <div class="card-box">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-th" style="color:#4F7FFF;margin-right:8px;"></i>Bed Registry</span>
+        <div style="display:flex;gap:8px;">
+          <select id="bed-filter-type" class="form-control" style="width:120px;padding:6px;font-size:13px;" onchange="loadBeds()">
+            <option value="">All Wards</option>
+            <option value="icu">ICU</option>
+            <option value="general">General</option>
+            <option value="emergency">Emergency</option>
+            <option value="special_care">Special Care</option>
+          </select>
+          <select id="bed-filter-status" class="form-control" style="width:120px;padding:6px;font-size:13px;" onchange="loadBeds()">
+            <option value="">All Status</option>
+            <option value="available">Available</option>
+            <option value="occupied">Occupied</option>
+            <option value="reserved">Reserved</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+          <button class="btn-sm blue" onclick="loadBeds()"><i class="fas fa-sync-alt"></i></button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Bed #</th><th>Ward</th><th>Room</th><th>Floor</th><th>Status</th><th>Patient</th><th>Actions</th></tr></thead>
+          <tbody id="beds-body"><tr><td colspan="7"><div class="spinner"></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sidebar: Add Bed + Transfer -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card-box">
+        <div class="card-header"><span class="card-title"><i class="fas fa-plus-circle" style="color:#10B981;margin-right:8px;"></i>Add Bed</span></div>
+        <div class="card-body">
+          <form onsubmit="addBed(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Bed Number</label>
+                <input id="new-bed-num" class="form-control" placeholder="B-101" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ward Type</label>
+                <select id="new-bed-type" class="form-control" required>
+                  <option value="icu">ICU</option>
+                  <option value="general" selected>General</option>
+                  <option value="emergency">Emergency</option>
+                  <option value="special_care">Special Care</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Room #</label>
+                <input id="new-bed-room" class="form-control" placeholder="R-10"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Floor</label>
+                <input id="new-bed-floor" type="number" class="form-control" placeholder="1"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ward Name</label>
+              <input id="new-bed-ward" class="form-control" placeholder="North Wing"/>
+            </div>
+            <button type="submit" class="btn-primary-custom" style="width:100%;background:linear-gradient(135deg,#10B981,#059669);">
+              <i class="fas fa-plus"></i> Add Bed
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-header"><span class="card-title"><i class="fas fa-exchange-alt" style="color:#4F7FFF;margin-right:8px;"></i>Transfer Patient</span></div>
+        <div class="card-body">
+          <form onsubmit="transferPatient(event)">
+            <div class="form-group">
+              <label class="form-label">Patient ID</label>
+              <input id="transfer-patient" type="number" class="form-control" placeholder="Patient ID" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Bed Number</label>
+              <input id="transfer-bed" class="form-control" placeholder="e.g. B-202" required/>
+            </div>
+            <button type="submit" class="btn-primary-custom" style="width:100%;">
+              <i class="fas fa-exchange-alt"></i> Transfer
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%  endblock %}
+
+{% block scripts %}
+<script>
+let allPatients = [];
+let allDoctors  = [];
+let monitoringInterval = null;
+
+async function loadTabData(tab) {
+  if (tab !== 'tab-monitoring') {
+    if (monitoringInterval) clearInterval(monitoringInterval);
+    monitoringInterval = null;
+  }
+  if (tab === 'tab-overview') loadAdminOverview();
+  if (tab === 'tab-monitoring') {
+    loadMonitoringData();
+    monitoringInterval = setInterval(loadMonitoringData, 5000);
+  }
+  if (tab === 'tab-patients') loadAllPatients();
+  if (tab === 'tab-doctors')  loadAllDoctors();
+  if (tab === 'tab-staff')      loadStaffManagementData();
+  if (tab === 'tab-scheduling') initCalendar();
+  if (tab === 'tab-billing')    loadRevenue();
+  if (tab === 'tab-inventory') loadInventory();
+  if (tab === 'tab-beds')      loadBeds();
+}
+
+async function loadAdminOverview() {
+  document.getElementById('admin-name').textContent = getUser() || 'Administrator';
+  const [drRes, ptRes] = await Promise.all([
+    authFetch('/api/doctors/all/'),
+    authFetch('/api/patients/all/'),
+  ]);
+  if (drRes && drRes.ok) {
+    allDoctors = await drRes.json();
+    document.getElementById('admin-stat-doctors').textContent = allDoctors.length;
+    const specs = new Set(allDoctors.map(d => d.specialization).filter(s => s));
+    document.getElementById('admin-stat-specs').textContent = specs.size;
+    const totalSlots = allDoctors.reduce((acc, d) => acc + (d.availabilities?.length || 0), 0);
+    document.getElementById('admin-stat-slots').textContent = totalSlots;
+    
+    const tbody = document.getElementById('admin-dr-preview');
+    tbody.innerHTML = allDoctors.slice(0, 5).map(d => `
+      <tr>
+        <td><strong>${d.username}</strong></td>
+        <td><span class="badge badge-confirmed">${d.specialization || 'Not Set'}</span></td>
+        <td>$${d.consultation_fee || '0'}</td>
+        <td>${d.experience || '0'} yrs</td>
+      </tr>`).join('') || `<tr><td colspan="4"><div class="empty-state">No doctors.</div></td></tr>`;
+  }
+  if (ptRes && ptRes.ok) {
+    allPatients = await ptRes.json();
+    document.getElementById('admin-stat-patients').textContent = allPatients.length;
+    const tbody = document.getElementById('admin-pt-preview');
+    tbody.innerHTML = allPatients.slice(0, 5).map(p => `
+      <tr>
+        <td><strong>${p.username}</strong></td>
+        <td><span class="badge ${p.gender==='Male'?'badge-confirmed':'badge-patient'}">${p.gender||'—'}</span></td>
+        <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;">${p.address || '—'}</td>
+      </tr>`).join('') || `<tr><td colspan="3"><div class="empty-state">No patients.</div></td></tr>`;
+  }
+}
+
+async function loadAllPatients() {
+  const tbody = document.getElementById('patients-body');
+  setLoading(tbody);
+  const res = await authFetch('/api/patients/all/');
+  if (res && res.ok) {
+    allPatients = await res.json();
+    document.getElementById('patient-count').textContent = `${allPatients.length} registered`;
+    renderPatients(allPatients);
+  }
+}
+
+function renderPatients(list) {
+  const tbody = document.getElementById('patients-body');
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p>No patients found.</p></div></td></tr>`; return; }
+  tbody.innerHTML = list.map((p, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${p.username}</strong></td>
+      <td>${p.age || '—'}</td>
+      <td><span class="badge ${p.gender==='Male'?'badge-confirmed':'badge-patient'}">${p.gender||'—'}</span></td>
+      <td>${p.address||'—'}</td>
+      <td>${p.medical_history||'—'}</td>
+    </tr>`).join('');
+}
+
+function filterPatients() {
+  const q = document.getElementById('patient-search').value.toLowerCase();
+  renderPatients(allPatients.filter(p => p.username.toLowerCase().includes(q)));
+}
+
+async function loadAllDoctors() {
+  const tbody = document.getElementById('doctors-body');
+  setLoading(tbody);
+  const res = await authFetch('/api/doctors/all/');
+  if (res && res.ok) {
+    allDoctors = await res.json();
+    document.getElementById('doctor-count').textContent = `${allDoctors.length} total staff`;
+    renderDoctors(allDoctors);
+  }
+}
+
+function renderDoctors(list) {
+  const tbody = document.getElementById('doctors-body');
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p>No doctors found.</p></div></td></tr>`; return; }
+  tbody.innerHTML = list.map((d, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${d.username}</strong></td>
+      <td><span class="badge badge-confirmed">${d.specialization || 'Not Set'}</span></td>
+      <td>${d.experience || '0'} yrs</td>
+      <td>$${d.consultation_fee || '0'}</td>
+      <td>${(d.availabilities||[]).length} slots</td>
+    </tr>`).join('');
+}
+
+function filterDoctors() {
+  const q = document.getElementById('doctor-search').value.toLowerCase();
+  renderDoctors(allDoctors.filter(d => d.username.toLowerCase().includes(q) || (d.specialization||'').toLowerCase().includes(q)));
+}
+
+async function loadStaffManagementData() {
+  const [deptRes, drRes] = await Promise.all([
+    authFetch('/api/staff/departments/'),
+    authFetch('/api/doctors/all/')
+  ]);
+  
+  if (deptRes && deptRes.ok) {
+    const depts = await deptRes.json();
+    const deptOptions = `<option value="">— Select Department —</option>` + depts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+    const drDept = document.getElementById('dr-dept');
+    const shiftDept = document.getElementById('shift-dept');
+    if (drDept) drDept.innerHTML = deptOptions;
+    if (shiftDept) shiftDept.innerHTML = deptOptions;
+    // Render departments table
+    const deptBody = document.getElementById('staff-depts-body');
+    if (deptBody) {
+      deptBody.innerHTML = depts.map(d => `
+        <tr>
+          <td><strong>${d.name}</strong></td>
+          <td style="max-width:240px;overflow:hidden;text-overflow:ellipsis;">${d.description||'—'}</td>
+        </tr>`).join('') || `<tr><td colspan="2"><div class="empty-state">No departments found.</div></td></tr>`;
+    }
+    const deptsStat = document.getElementById('staff-stat-depts'); if (deptsStat) deptsStat.textContent = depts.length || 0;
+  }
+  
+  if (drRes && drRes.ok) {
+    const drs = await drRes.json();
+    const drOptions = `<option value="">— Select Staff —</option>` + drs.map(d => `<option value="${d.user_id || d.id}">Dr. ${d.username}</option>`).join('');
+    const shiftStaff = document.getElementById('shift-staff');
+    if (shiftStaff) shiftStaff.innerHTML = drOptions;
+    // Render staff/doctors table in the staff management pane
+    const staffTbody = document.getElementById('staff-doctors-body');
+    if (staffTbody) {
+      staffTbody.innerHTML = drs.map(d => `
+        <tr>
+          <td><strong>${d.username}</strong></td>
+          <td><span class="badge badge-confirmed">${d.specialization||'—'}</span></td>
+          <td>${d.department_name||'—'}</td>
+          <td>$${d.consultation_fee||'0'}</td>
+          <td>${d.experience||'0'} yrs</td>
+          <td>${d.status||'—'}</td>
+        </tr>`).join('') || `<tr><td colspan="6"><div class="empty-state">No staff found.</div></td></tr>`;
+    }
+    const staffCount = document.getElementById('staff-stat-doctors'); if (staffCount) staffCount.textContent = drs.length || 0;
+  }
+}
+
+// Filter the staff doctors table by the search input
+function filterStaffTable() {
+  const q = (document.getElementById('staff-search')?.value || '').toLowerCase();
+  const rows = document.querySelectorAll('#staff-doctors-body tr');
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = (!q || text.includes(q)) ? '' : 'none';
+  });
+}
+
+// Reload departments (delegates to the full staff data loader)
+function loadDepartments() {
+  loadStaffManagementData();
+}
+
+async function createDepartment(e) {
+  e.preventDefault();
+  const payload = {
+    name: document.getElementById('dept-name').value.trim(),
+    description: document.getElementById('dept-desc').value.trim()
+  };
+  const res = await authFetch('/api/staff/departments/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast(`Department ${payload.name} created!`, 'success');
+    e.target.reset();
+    loadStaffManagementData();
+  } else {
+    showToast('Failed to create department', 'error');
+  }
+}
+
+async function createShift(e) {
+  e.preventDefault();
+  const payload = {
+    user: document.getElementById('shift-staff').value,
+    department: document.getElementById('shift-dept').value,
+    shift_type: document.getElementById('shift-type').value,
+    start_time: document.getElementById('shift-start').value,
+    end_time: document.getElementById('shift-end').value
+  };
+  const res = await authFetch('/api/staff/shifts/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast(`Shift assigned!`, 'success');
+    e.target.reset();
+  } else {
+    const err = await res?.json();
+    showToast(Object.values(err || {}).flat().join(' ') || 'Failed to assign shift', 'error');
+  }
+}
+
+async function createDoctor(e) {
+  e.preventDefault();
+  const btn = document.getElementById('dr-reg-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+  const payload = {
+    username: document.getElementById('dr-username').value.trim(),
+    email:    document.getElementById('dr-email').value.trim(),
+    password: document.getElementById('dr-password').value,
+    department: document.getElementById('dr-dept') ? document.getElementById('dr-dept').value : null,
+  };
+  const res = await authFetch('/api/accounts/admin/create-doctor/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast('Doctor account created!', 'success');
+    document.getElementById('doctor-reg-form').reset();
+    allDoctors = []; 
+  } else {
+    const err = await res?.json();
+    showToast(Object.values(err || {}).flat().join(' ') || 'Error creating doctor', 'error');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-plus-circle"></i> Create Doctor Account';
+}
+
+async function createBed(e) {
+  e.preventDefault();
+  const payload = {
+    bed_number:  document.getElementById('bed-num').value.trim(),
+    bed_type:    document.getElementById('bed-type').value,
+    room_number: document.getElementById('bed-room').value.trim() || null,
+    floor:       document.getElementById('bed-floor').value || null,
+  };
+  const res = await authFetch('/api/monitoring/beds/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast(`Bed ${payload.bed_number} added!`, 'success');
+    document.getElementById('bed-form').reset();
+    loadMonitoringData();
+  }
+}
+
+async function createInventory(e) {
+  e.preventDefault();
+  const payload = {
+    item_name:    document.getElementById('inv-name').value.trim(),
+    quantity:     document.getElementById('inv-qty').value,
+    threshold:    document.getElementById('inv-thresh').value,
+    expiry_date:  document.getElementById('inv-expiry').value || null,
+    batch_number: document.getElementById('inv-batch').value.trim() || null,
+    manufacturer: document.getElementById('inv-mfr').value.trim() || null,
+  };
+  const res = await authFetch('/api/monitoring/inventory/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast(`${payload.item_name} added to stock!`, 'success');
+    document.getElementById('inv-form').reset();
+    loadMonitoringData();
+  }
+}
+
+async function loadMonitoringData() {
+  const [vRes, bRes, iRes, aRes, pRes] = await Promise.all([
+    authFetch('/api/monitoring/vitals/'),
+    authFetch('/api/monitoring/beds/'),
+    authFetch('/api/monitoring/inventory/'),
+    authFetch('/api/monitoring/alerts/'),
+    authFetch('/api/patients/all/'),
+  ]);
+  if (vRes && vRes.ok) renderVitals(await vRes.json());
+  
+  let beds = [];
+  if (bRes && bRes.ok) {
+    beds = await bRes.json();
+    renderBeds(beds);
+  }
+  
+  if (iRes && iRes.ok) renderInventory(await iRes.json());
+  if (aRes && aRes.ok) renderAlerts(await aRes.json());
+  
+  if (pRes && pRes.ok && beds.length) {
+    renderBedMgmt(await pRes.json(), beds);
+  }
+}
+
+function renderBedMgmt(patients, beds) {
+  const tbody = document.getElementById('bed-mgmt-body');
+  const freeBeds = beds.filter(b => !b.is_occupied);
+  
+  tbody.innerHTML = patients.map(p => `
+    <tr>
+      <td><strong>${p.username}</strong></td>
+      <td><span class="badge ${p.assigned_bed ? 'badge-confirmed' : 'badge-patient'}">${p.assigned_bed ? 'Inpatient' : 'Outpatient'}</span></td>
+      <td>${p.assigned_bed || '<span style="color:#94A3B8;">None</span>'}</td>
+      <td>
+        <div style="display:flex;gap:5px;">
+          <select class="form-control btn-sm" id="assign-select-${p.id}" style="max-width:120px;padding:2px 5px;height:28px;font-size:12px;">
+            <option value="">Select Bed</option>
+            ${freeBeds.map(b => `<option value="${b.bed_number}">${b.bed_number}</option>`).join('')}
+          </select>
+          <button class="btn-sm blue" onclick="assignBed(${p.id})">Assign</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function assignBed(patientId) {
+  const bedNum = document.getElementById(`assign-select-${patientId}`).value;
+  if (!bedNum) return showToast('Please select a bed', 'info');
+  
+  const res = await authFetch('/api/monitoring/beds/assign/', {
+    method: 'POST',
+    body: JSON.stringify({ patient_id: patientId, bed_number: bedNum })
+  });
+  if (res && res.ok) {
+    showToast('Bed assigned successfully!', 'success');
+    loadMonitoringData();
+  } else {
+    showToast('Failed to assign bed', 'error');
+  }
+}
+
+function renderVitals(list) {
+  const tbody = document.getElementById('vitals-body');
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">No data.</div></td></tr>`; return; }
+  tbody.innerHTML = list.slice(0, 10).map(v => `
+    <tr>
+      <td><strong>${v.patient_name}</strong></td>
+      <td style="color:${v.heart_rate > 110 ? '#EF4444' : '#10B981'};font-weight:700;">${v.heart_rate} BPM</td>
+      <td style="color:${v.oxygen_level < 92 ? '#EF4444' : '#10B981'};font-weight:700;">${v.oxygen_level}%</td>
+      <td>${v.temperature}°C</td>
+      <td>${v.blood_pressure}</td>
+      <td style="font-size:12px;color:#94A3B8;">${new Date(v.timestamp).toLocaleTimeString()}</td>
+    </tr>`).join('');
+}
+
+function renderBeds(list) {
+  const grid = document.getElementById('beds-grid');
+  grid.innerHTML = list.map(b => `
+    <div class="bed-item ${b.is_occupied ? 'occupied' : 'free'}" title="${b.is_occupied ? 'Occupied by ' + b.patient_name : 'Available'}">
+      <i class="fas fa-bed"></i>
+      <div style="font-size:9px;margin-top:4px;font-weight:600;">${b.bed_number}</div>
+    </div>`).join('');
+}
+
+function renderInventory(list) {
+  const tbody = document.getElementById('inventory-body');
+  tbody.innerHTML = list.map(i => `
+    <tr>
+      <td>${i.item_name}</td>
+      <td><strong>${i.quantity}</strong></td>
+      <td><span class="badge ${i.quantity <= i.threshold ? 'badge-cancelled' : 'badge-confirmed'}">${i.quantity <= i.threshold ? 'Low' : 'OK'}</span></td>
+    </tr>`).join('');
+}
+
+function renderAlerts(list) {
+  const container = document.getElementById('alerts-container');
+  const countEl = document.getElementById('alert-count');
+  countEl.textContent = `${list.length} Active`;
+  if (!list.length) { container.innerHTML = `<div class="empty-state">No active alerts.</div>`; return; }
+  container.innerHTML = list.map(a => {
+    const isAI = a.title.includes('(AI Analysis)');
+    const isSensor = a.title.includes('(Sensor)');
+    return `
+    <div class="alert-pulse-item ${a.alert_type}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div style="font-weight:700;font-size:14px;">
+            ${isAI ? '<i class="fas fa-brain" style="margin-right:5px;"></i>' : ''}
+            ${isSensor ? '<i class="fas fa-heartbeat" style="margin-right:5px;"></i>' : ''}
+            ${a.title}
+            ${isAI ? '<span style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 5px;border-radius:4px;margin-left:5px;">AI DETECTED</span>' : ''}
+          </div>
+          <div style="font-size:12px;opacity:0.9;">${a.message}</div>
+        </div>
+        <button class="btn-sm" style="background:rgba(255,255,255,0.2);color:white;border:none;" onclick="resolveAlert(${a.id})">OK</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function resolveAlert(id) {
+  const res = await authFetch(`/api/monitoring/alerts/resolve/${id}/`, { method: 'POST' });
+  if (res && res.ok) loadMonitoringData();
+}
+
+async function simulateVitals() {
+  const res = await authFetch('/api/monitoring/vitals/simulate/', { method: 'POST' });
+  if (res && res.ok) { showToast('Emergency Simulated!', 'info'); loadMonitoringData(); }
+}
+
+// ===== BILLING / REVENUE =====
+let revenueChart = null;
+let invoiceDonutChart = null;
+
+async function loadRevenue() {
+  const res = await authFetch('/api/billing/revenue/');
+  if (!res || !res.ok) return;
+  const d = await res.json();
+
+  // KPI stats
+  document.getElementById('rev-billed').textContent      = '$' + d.total_billed.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.getElementById('rev-collected').textContent   = '$' + d.total_collected.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.getElementById('rev-outstanding').textContent = '$' + d.outstanding.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  const rate = d.total_billed > 0 ? Math.round((d.total_collected / d.total_billed) * 100) : 0;
+  document.getElementById('rev-rate').textContent        = rate + '%';
+  document.getElementById('rev-pending').textContent  = d.bills_pending;
+  document.getElementById('rev-paid').textContent     = d.bills_paid;
+  document.getElementById('rev-partial').textContent  = d.bills_partial;
+
+  // Monthly Revenue Bar Chart
+  const monthLabels  = d.monthly_revenue.map(m => m.month);
+  const monthAmounts = d.monthly_revenue.map(m => m.amount);
+  const chartCtx = document.getElementById('revenueChart')?.getContext('2d');
+  if (chartCtx) {
+    if (revenueChart) revenueChart.destroy();
+    revenueChart = new Chart(chartCtx, {
+      type: 'bar',
+      data: {
+        labels: monthLabels,
+        datasets: [{
+          label: 'Revenue ($)',
+          data: monthAmounts,
+          backgroundColor: monthAmounts.map((v, i) =>
+            i === monthAmounts.length - 1
+              ? 'rgba(79,127,255,0.9)'
+              : 'rgba(79,127,255,0.4)'
+          ),
+          borderColor: 'rgba(79,127,255,1)',
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ' $' + ctx.parsed.y.toLocaleString(undefined, {minimumFractionDigits:2})
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(0,0,0,0.04)' },
+            ticks: {
+              callback: v => '$' + v.toLocaleString(),
+              font: { size: 11 }
+            }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 12, weight: '600' } }
+          }
+        }
+      }
+    });
+  }
+
+  // Invoice Donut Chart
+  const donutCtx = document.getElementById('invoiceDonut')?.getContext('2d');
+  if (donutCtx) {
+    if (invoiceDonutChart) invoiceDonutChart.destroy();
+    const total = d.bills_paid + d.bills_partial + d.bills_pending || 1;
+    invoiceDonutChart = new Chart(donutCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Paid', 'Partial', 'Pending'],
+        datasets: [{
+          data: [d.bills_paid, d.bills_partial, d.bills_pending],
+          backgroundColor: ['#10B981', '#4F7FFF', '#F59E0B'],
+          borderWidth: 3,
+          borderColor: '#fff',
+          hoverOffset: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '70%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}` }
+          }
+        }
+      }
+    });
+  }
+
+  // Payment Method breakdown
+  const methods = d.by_method;
+  const maxMethod = Math.max(...Object.values(methods)) || 1;
+  const methodColors = { Cash:'#10B981', Card:'#4F7FFF', UPI:'#8B5CF6', Online:'#F59E0B' };
+  const methodHtml = Object.entries(methods).map(([k, v]) =>
+    `<div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-size:13px;font-weight:600;color:#1A2240;">${k}</span>
+        <span style="font-size:13px;font-weight:700;color:${methodColors[k]||'#4F7FFF'};">$${v.toLocaleString()}</span>
+      </div>
+      <div style="background:#EEF3FF;border-radius:20px;height:8px;overflow:hidden;">
+        <div style="width:${Math.round(v/maxMethod*100)}%;background:${methodColors[k]||'#4F7FFF'};height:100%;border-radius:20px;transition:width .6s;"></div>
+      </div>
+    </div>`).join('');
+  document.getElementById('rev-methods').innerHTML = methodHtml || '<div style="color:#94A3B8;padding:10px;">No payment data yet.</div>';
+
+  // All Bills Table
+  const billsBody = document.getElementById('rev-bills-body');
+  if (d.all_bills && d.all_bills.length) {
+    const statusColors = { Paid:'#10B981', Partial:'#4F7FFF', Pending:'#F59E0B' };
+    billsBody.innerHTML = d.all_bills.map(b => `<tr>
+      <td style="font-size:12px;font-family:monospace;color:#4F7FFF;">${b.invoice_number}</td>
+      <td><strong>${b.patient}</strong></td>
+      <td>${b.doctor}</td>
+      <td><strong>$${b.total_amount.toFixed(2)}</strong></td>
+      <td><span style="font-size:11px;font-weight:700;color:${statusColors[b.status]||'#64748B'};background:${statusColors[b.status]||'#64748B'}22;padding:2px 8px;border-radius:20px;">${b.status}</span></td>
+      <td style="font-size:12px;color:#94A3B8;">${b.created_at}</td>
+    </tr>`).join('');
+  } else {
+    billsBody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-file-invoice"></i><p>No invoices yet.</p></div></td></tr>';
+  }
+
+  // Recent Payments
+  const tbody = document.getElementById('rev-payments-body');
+  if (!d.recent_payments.length) {
+    tbody.innerHTML = '<tr><td colspan="3"><div class="empty-state"><i class="fas fa-receipt"></i><p>No payments yet.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = d.recent_payments.map(p => `
+    <tr>
+      <td><strong>$${parseFloat(p.amount_paid).toFixed(2)}</strong></td>
+      <td><span style="font-size:11px;background:#EEF3FF;color:#4F7FFF;padding:2px 8px;border-radius:5px;">${p.payment_method}</span></td>
+      <td style="font-size:12px;color:#94A3B8;">${new Date(p.payment_date).toLocaleDateString('en-US', {day:'2-digit',month:'short'})}</td>
+    </tr>`).join('');
+}
+
+// ===== INVENTORY MANAGEMENT =====
+let allInventory = [];
+async function loadInventory() {
+  const [statsRes, invRes] = await Promise.all([
+    authFetch('/api/monitoring/inventory/stats/'),
+    authFetch('/api/monitoring/inventory/'),
+  ]);
+  if (statsRes && statsRes.ok) {
+    const s = await statsRes.json();
+    document.getElementById('inv-total').textContent    = s.total_items;
+    document.getElementById('inv-low').textContent      = s.low_stock;
+    document.getElementById('inv-critical').textContent = s.critical;
+    document.getElementById('inv-out').textContent      = s.out_of_stock;
+  }
+  if (!invRes || !invRes.ok) return;
+  allInventory = await invRes.json();
+  renderInventoryTable(allInventory);
+}
+
+function renderInventoryTable(items) {
+  const tbody = document.getElementById('inv-body');
+  if (!items.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-pills"></i><p>No inventory items found.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = items.map(item => {
+    const isLow = item.is_low_stock;
+    const statusColor = item.quantity === 0 ? '#EF4444' : isLow ? '#F59E0B' : '#10B981';
+    const statusLabel = item.quantity === 0 ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
+    return `<tr>
+      <td><strong>${item.item_name}</strong></td>
+      <td><span style="font-size:11px;background:#EEF3FF;color:#4F7FFF;padding:2px 8px;border-radius:5px;">${item.category}</span></td>
+      <td style="font-weight:700;color:${statusColor};">${item.quantity} ${item.unit}</td>
+      <td>${item.threshold}</td>
+      <td>${item.supplier || '—'}</td>
+      <td>${item.expiry_date || '—'}</td>
+      <td><span style="font-size:11px;font-weight:700;color:${statusColor};">${statusLabel}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="btn-sm" style="background:#10B981;color:white;" onclick="stockAction(${item.id},'Restock')"><i class="fas fa-plus"></i></button>
+        <button class="btn-sm" style="background:#F59E0B;color:white;margin-left:3px;" onclick="stockAction(${item.id},'Issue')"><i class="fas fa-minus"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function stockAction(id, txnType) {
+  const qty = prompt(`Enter quantity to ${txnType}:`);
+  if (!qty || isNaN(qty) || +qty <= 0) return;
+  const res = await authFetch(`/api/monitoring/inventory/${id}/stock/`, {
+    method: 'POST',
+    body: JSON.stringify({ txn_type: txnType, quantity: +qty })
+  });
+  if (res && res.ok) {
+    showToast(`${txnType} of ${qty} units recorded!`, 'success');
+    loadInventory();
+  } else {
+    const err = await res?.json();
+    showToast(err?.error || 'Failed', 'error');
+  }
+}
+
+async function addInventoryItem(e) {
+  e.preventDefault();
+  const payload = {
+    item_name:    document.getElementById('inv-name').value,
+    category:     document.getElementById('inv-cat').value,
+    quantity:     +document.getElementById('inv-qty').value,
+    threshold:    +document.getElementById('inv-thresh').value,
+    unit:         document.getElementById('inv-unit').value,
+    supplier:     document.getElementById('inv-supplier').value,
+    expiry_date:  document.getElementById('inv-expiry2').value || null,
+    batch_number: document.getElementById('inv-batch2').value,
+  };
+  const res = await authFetch('/api/monitoring/inventory/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast('Item added to inventory!', 'success');
+    e.target.reset();
+    loadInventory();
+  } else {
+    const err = await res?.json();
+    showToast(Object.values(err||{}).flat().join(' ') || 'Failed', 'error');
+  }
+}
+
+function filterInventory() {
+  const q = document.getElementById('inv-search').value.toLowerCase();
+  const cat = document.getElementById('inv-filter-cat').value;
+  const low = document.getElementById('inv-filter-low').checked;
+  const filtered = allInventory.filter(i =>
+    (!q || i.item_name.toLowerCase().includes(q)) &&
+    (!cat || i.category === cat) &&
+    (!low || i.is_low_stock)
+  );
+  renderInventoryTable(filtered);
+}
+
+// ===== BED MANAGEMENT =====
+let allBeds = [];
+async function loadBeds() {
+  const type   = document.getElementById('bed-filter-type')?.value || '';
+  const status = document.getElementById('bed-filter-status')?.value || '';
+  let url = '/api/monitoring/beds/?';
+  if (type)   url += `bed_type=${type}&`;
+  if (status) url += `status=${status}&`;
+
+  const [statsRes, bedRes] = await Promise.all([
+    authFetch('/api/monitoring/beds/stats/'),
+    authFetch(url),
+  ]);
+
+  if (statsRes && statsRes.ok) {
+    const s = await statsRes.json();
+    document.getElementById('bed-total').textContent       = s.total;
+    document.getElementById('bed-available').textContent   = s.available;
+    document.getElementById('bed-occupied').textContent    = s.occupied;
+    document.getElementById('bed-reserved').textContent    = s.reserved;
+    document.getElementById('bed-maintenance').textContent = s.maintenance;
+    document.getElementById('bed-pct').textContent         = s.occupancy_pct;
+    renderWardBars(s.ward_stats);
+  }
+  if (!bedRes || !bedRes.ok) return;
+  allBeds = await bedRes.json();
+  renderBedsTable(allBeds);
+}
+
+function renderWardBars(stats) {
+  const container = document.getElementById('ward-bars');
+  const colors = { ICU:'#EF4444', General:'#4F7FFF', Emergency:'#F59E0B', 'Special Care':'#8B5CF6' };
+  container.innerHTML = Object.entries(stats).map(([ward, s]) => {
+    const pct = s.total ? Math.round(s.occupied / s.total * 100) : 0;
+    const color = colors[ward] || '#4F7FFF';
+    return `<div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:600;color:#1A2240;">${ward}</span>
+        <span style="font-size:12px;color:#64748B;">${s.occupied}/${s.total} occupied (${pct}%)</span>
+      </div>
+      <div style="background:#EEF3FF;border-radius:20px;height:10px;overflow:hidden;">
+        <div style="width:${pct}%;background:${color};height:100%;border-radius:20px;transition:width .5s;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderBedsTable(beds) {
+  const tbody = document.getElementById('beds-body');
+  if (!beds.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-bed"></i><p>No beds found.</p></div></td></tr>';
+    return;
+  }
+  const statusStyle = { available:'#10B981', occupied:'#EF4444', reserved:'#4F7FFF', maintenance:'#F59E0B' };
+  tbody.innerHTML = beds.map(b => `<tr>
+    <td><strong>${b.bed_number}</strong></td>
+    <td><span style="font-size:11px;background:#EEF3FF;color:#4F7FFF;padding:2px 8px;border-radius:5px;">${b.bed_type.toUpperCase()}</span></td>
+    <td>${b.room_number || '—'}</td>
+    <td>${b.floor || '—'}</td>
+    <td><span style="font-size:11px;font-weight:700;color:${statusStyle[b.status] || '#64748B'};">${b.status.charAt(0).toUpperCase()+b.status.slice(1)}</span></td>
+    <td>${b.patient_name || '<span style="color:#94A3B8;">—</span>'}</td>
+    <td style="white-space:nowrap;">
+      ${b.status === 'occupied' ? `<button class="btn-sm" style="background:#10B981;color:white;" onclick="dischargeBed(${b.id})"><i class="fas fa-sign-out-alt"></i> Free</button>` : ''}
+      <button class="btn-sm" style="background:#F59E0B;color:white;margin-left:3px;" onclick="setBedStatus(${b.id}, '${b.status}')"><i class="fas fa-edit"></i></button>
+    </td>
+  </tr>`).join('');
+}
+
+async function dischargeBed(bedId) {
+  if (!confirm('Free this bed? This will remove the patient assignment.')) return;
+  const res = await authFetch(`/api/monitoring/beds/${bedId}/discharge/`, { method: 'POST' });
+  if (res && res.ok) { showToast('Bed freed successfully!', 'success'); loadBeds(); }
+  else showToast('Failed to free bed', 'error');
+}
+
+async function setBedStatus(bedId, current) {
+  const opts = ['available','occupied','reserved','maintenance'].filter(s => s !== current);
+  const newStatus = prompt(`Change status to:\n${opts.map((o,i) => `${i+1}. ${o}`).join('\n')}\n\nEnter number:`);
+  const chosen = opts[parseInt(newStatus)-1];
+  if (!chosen) return;
+  const res = await authFetch(`/api/monitoring/beds/${bedId}/`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status: chosen, is_occupied: chosen === 'occupied' })
+  });
+  if (res && res.ok) { showToast(`Bed status updated to ${chosen}`, 'success'); loadBeds(); }
+  else showToast('Update failed', 'error');
+}
+
+async function addBed(e) {
+  e.preventDefault();
+  const payload = {
+    bed_number:  document.getElementById('new-bed-num').value,
+    bed_type:    document.getElementById('new-bed-type').value,
+    room_number: document.getElementById('new-bed-room').value,
+    floor:       document.getElementById('new-bed-floor').value || null,
+    ward:        document.getElementById('new-bed-ward').value,
+    status:      'available',
+  };
+  const res = await authFetch('/api/monitoring/beds/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) { showToast('Bed added!', 'success'); e.target.reset(); loadBeds(); }
+  else { const err = await res?.json(); showToast(Object.values(err||{}).flat().join(' ')||'Failed','error'); }
+}
+
+async function transferPatient(e) {
+  e.preventDefault();
+  const payload = {
+    patient_id:      document.getElementById('transfer-patient').value,
+    new_bed_number:  document.getElementById('transfer-bed').value,
+  };
+  const res = await authFetch('/api/monitoring/beds/transfer/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) { showToast('Patient transferred!', 'success'); e.target.reset(); loadBeds(); }
+  else { const err = await res?.json(); showToast(err?.error||'Transfer failed','error'); }
+}
+
+// ===== SCHEDULING & CALENDAR =====
+let calendar = null;
+async function initCalendar() {
+  if (calendar) return; // Already init
+  const calendarEl = document.getElementById('calendar');
+  if (!calendarEl) return;
+  
+  calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'timeGridWeek',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,timeGridDay'
+    },
+    events: fetchScheduleEvents,
+    eventClick: function(info) {
+      alert('Event: ' + info.event.title + '\nType: ' + info.event.extendedProps.type);
+    },
+    editable: true,
+    eventDrop: handleEventDrop,
+    eventResize: handleEventDrop,
+    height: 650,
+    slotMinTime: '06:00:00',
+    slotMaxTime: '24:00:00',
+  });
+  calendar.render();
+  populateSchedulingDropdowns();
+  updateOnDutyList();
+}
+
+async function fetchScheduleEvents(fetchInfo, successCallback, failureCallback) {
+  const drId = document.getElementById('schedule-doctor-filter').value;
+  const start = fetchInfo.startStr.split('T')[0];
+  const end = fetchInfo.endStr.split('T')[0];
+  
+  let url = `/api/staff/shifts/?start=${start}&end=${end}`;
+  const res = await authFetch(url);
+  if (!res || !res.ok) return successCallback([]);
+  const shifts = await res.json();
+  
+  const colors = { Morning: '#4F7FFF', Evening: '#8B5CF6', Night: '#1A2240', Emergency: '#EF4444' };
+  
+  let events = shifts.map(s => ({
+    id: s.id,
+    title: `${s.username} (${s.shift_type})`,
+    start: s.start_time,
+    end: s.end_time,
+    backgroundColor: colors[s.shift_type] || '#4F7FFF',
+    borderColor: 'transparent',
+    extendedProps: { type: s.shift_type, userId: s.user }
+  }));
+  
+  if (drId) {
+    const dr = allDoctors.find(d => d.id == drId);
+    if (dr) {
+      events = events.filter(e => e.extendedProps.userId == dr.user);
+    }
+  }
+  
+  successCallback(events);
+}
+
+async function handleEventDrop(info) {
+  if (!confirm("Update this shift timing?")) {
+    info.revert();
+    return;
+  }
+  const payload = {
+    start_time: info.event.start.toISOString(),
+    end_time: info.event.end.toISOString()
+  };
+  const res = await authFetch(`/api/staff/shifts/${info.event.id}/`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  });
+  if (res && res.ok) {
+    showToast("Shift updated", "success");
+    updateOnDutyList();
+  } else {
+    const err = await res?.json();
+    showToast(Object.values(err||{}).flat().join(' ') || "Overlap or error detected", "error");
+    info.revert();
+  }
+}
+
+function refreshCalendar() {
+  if (calendar) calendar.refetchEvents();
+  updateOnDutyList();
+}
+
+async function populateSchedulingDropdowns() {
+  if (!allDoctors.length) await loadAllDoctors();
+  
+  const filter = document.getElementById('schedule-doctor-filter');
+  const settingsDr = document.getElementById('slot-settings-doctor');
+  const bulkDr = document.getElementById('bulk-dr');
+  
+  if (filter) {
+    const options = allDoctors.map(d => `<option value="${d.id}">${d.user_name}</option>`).join('');
+    filter.innerHTML = '<option value="">All Doctors</option>' + options;
+    if (settingsDr) settingsDr.innerHTML = '<option value="">- Select Doctor -</option>' + options;
+    if (bulkDr) bulkDr.innerHTML = '<option value="">- Select Doctor -</option>' + options;
+  }
+}
+
+async function generateBulkShifts() {
+  const drId = document.getElementById('bulk-dr').value;
+  const type = document.getElementById('bulk-type').value;
+  const from = document.getElementById('bulk-from').value;
+  const to = document.getElementById('bulk-to').value;
+  
+  if (!drId || !from || !to) return showToast("Fill all fields", "error");
+  
+  const dr = allDoctors.find(d => d.id == drId);
+  if (!dr) return showToast("Doctor not found", "error");
+  
+  const startD = new Date(from);
+  const endD = new Date(to);
+  
+  let current = new Date(startD);
+  const shiftsToCreate = [];
+  
+  const shiftTimes = {
+    Morning: { start: '09:00', end: '17:00' },
+    Evening: { start: '14:00', end: '22:00' },
+    Night: { start: '22:00', end: '06:00', nextDay: true }
+  };
+  
+  const st = shiftTimes[type];
+  
+  while (current <= endD) {
+    const dateStr = current.toISOString().split('T')[0];
+    const shiftStart = `${dateStr}T${st.start}:00`;
+    let endDay = current;
+    if (st.nextDay) {
+      endDay = new Date(current);
+      endDay.setDate(endDay.getDate() + 1);
+    }
+    const endDateStr = endDay.toISOString().split('T')[0];
+    const shiftEnd = `${endDateStr}T${st.end}:00`;
+    
+    shiftsToCreate.push({
+      user: dr.user,
+      department: dr.department,
+      shift_type: type,
+      start_time: shiftStart,
+      end_time: shiftEnd
+    });
+    current.setDate(current.getDate() + 1);
+  }
+  
+  showToast(`Generating ${shiftsToCreate.length} shifts...`, "info");
+  
+  let successCount = 0;
+  for (const s of shiftsToCreate) {
+    const res = await authFetch('/api/staff/shifts/', {
+      method: 'POST',
+      body: JSON.stringify(s)
+    });
+    if (res && res.ok) successCount++;
+  }
+  
+  showToast(`Successfully created ${successCount} shifts`, successCount > 0 ? "success" : "error");
+  refreshCalendar();
+}
+
+async function loadDoctorSlotSettings() {
+  const drId = document.getElementById('slot-settings-doctor').value;
+  if (!drId) return;
+  const dr = allDoctors.find(d => d.id == drId);
+  if (dr) {
+    document.getElementById('slot-duration-input').value = dr.consultation_duration;
+  }
+}
+
+async function saveSlotSettings() {
+  const drId = document.getElementById('slot-settings-doctor').value;
+  const duration = document.getElementById('slot-duration-input').value;
+  if (!drId) return showToast("Select a doctor", "error");
+  
+  const res = await authFetch(`/api/doctors/admin/all/${drId}/`, {
+    method: 'PATCH',
+    body: JSON.stringify({ consultation_duration: duration })
+  });
+  
+  if (res && res.ok) {
+    showToast("Settings saved", "success");
+    const dr = allDoctors.find(d => d.id == drId);
+    if (dr) dr.consultation_duration = duration;
+  } else {
+    showToast("Failed to save settings", "error");
+  }
+}
+
+async function updateOnDutyList() {
+  const list = document.getElementById('on-duty-list');
+  if (!list) return;
+  
+  const today = new Date().toISOString().split('T')[0];
+  const res = await authFetch(`/api/staff/shifts/?start=${today}&end=${today}`);
+  
+  if (!res || !res.ok) {
+    list.innerHTML = '<p style="color: #64748B; font-size: 13px;">No doctors on duty.</p>';
+    return;
+  }
+  
+  const shifts = await res.json();
+  const current = shifts.filter(s => {
+    const start = new Date(s.start_time);
+    const end = new Date(s.end_time);
+    const nowD = new Date();
+    return nowD >= start && nowD <= end;
+  });
+  
+  if (current.length === 0) {
+    list.innerHTML = '<p style="color: #64748B; font-size: 13px;">No doctors currently in active shifts.</p>';
+    return;
+  }
+  
+  list.innerHTML = current.map(s => `
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:8px; background:#F8FAFC; border-radius:6px; border-left: 3px solid #10B981;">
+      <div style="flex:1;">
+        <div style="font-weight:600; font-size:13px;">${s.username}</div>
+        <div style="font-size:11px; color:#64748B;">${s.shift_type} • ${s.department_name}</div>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+{%  endblock %}

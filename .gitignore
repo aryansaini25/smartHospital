@@ -1,0 +1,123 @@
+# ── Python ─────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+*.pyo
+*.pyc
+
+# ── Virtual Environments ────────────────────────────────────────
+venv/
+env/
+.venv/
+.env_local/
+ENV/
+env.bak/
+venv.bak/
+
+# ── Django ──────────────────────────────────────────────────────
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Media files uploaded by users
+media/
+
+# Static files collected for production
+staticfiles/
+static_collected/
+
+# ── Environment / Secrets ───────────────────────────────────────
+.env
+.env.local
+.env.production
+.env.staging
+*.env
+
+# ── IDE & Editor ────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Testing ─────────────────────────────────────────────────────
+.pytest_cache/
+.tox/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+*.py,cover
+nosetests.xml
+pytestdebug.log
+
+# ── Build / Distribution ────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.egg
+eggs/
+wheels/
+parts/
+var/
+lib/
+lib64/
+.installed.cfg
+MANIFEST
+
+# ── Type checking ───────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+pyrightconfig.json
+
+# ── Jupyter Notebooks ───────────────────────────────────────────
+.ipynb_checkpoints
+*.ipynb
+
+# ── OS ──────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ── Scratch / Temporary ─────────────────────────────────────────
+scratch/*.log
+scratch/*.json
+scratch/*.csv
+
+# ── Celery ──────────────────────────────────────────────────────
+celerybeat-schedule
+celerybeat.pid
+
+# ── Docker ──────────────────────────────────────────────────────
+.dockerignore
+
+# ── Node (if any frontend tooling used) ─────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+
+# ── Migrations (keep these tracked) ─────────────────────────────
+# Do NOT ignore migrations — they must be committed
+# !**/migrations/*.py
+
+# ── Cache ───────────────────────────────────────────────────────
+*.cache
+.cache/
+.sass-cache/

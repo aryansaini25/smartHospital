@@ -1,0 +1,257 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Invoice {{ bill.invoice_number }} — SmartHospital</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #F0F4FF; color: #1A2240; }
+
+    .print-actions {
+      background: #1A2240; padding: 14px 32px; display: flex; align-items: center;
+      justify-content: space-between; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .print-actions .brand { color: white; font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    .print-actions .brand .icon { width: 32px; height: 32px; background: #4F7FFF; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .print-btn { background: #4F7FFF; color: white; border: none; padding: 10px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; }
+    .print-btn:hover { background: #6B8EFF; transform: translateY(-1px); }
+    .back-btn { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; margin-right: 14px; transition: color 0.2s; }
+    .back-btn:hover { color: white; }
+
+    .page-wrap { max-width: 820px; margin: 90px auto 60px; padding: 0 20px; }
+
+    .invoice-card {
+      background: white; border-radius: 20px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    }
+
+    /* Header */
+    .inv-header {
+      background: linear-gradient(135deg, #1A2240 0%, #2D3A6B 50%, #1A2240 100%);
+      padding: 44px 48px; display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .inv-brand .name { font-size: 28px; font-weight: 800; color: white; margin-bottom: 4px; }
+    .inv-brand .sub  { font-size: 13px; color: rgba(255,255,255,0.6); }
+    .inv-brand .addr { margin-top: 16px; font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.8; }
+
+    .inv-meta { text-align: right; }
+    .inv-meta .invoice-label { font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; }
+    .inv-meta .invoice-num { font-size: 26px; font-weight: 800; color: white; margin: 6px 0; }
+    .inv-status-badge {
+      display: inline-block; padding: 5px 16px; border-radius: 20px; font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px;
+    }
+    .status-Paid    { background: #ECFDF5; color: #10B981; }
+    .status-Pending { background: #FFF7ED; color: #F59E0B; }
+    .status-Partial { background: #EEF3FF; color: #4F7FFF; }
+
+    /* Info Row */
+    .inv-info { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; border-bottom: 1px solid #EEF3FF; }
+    .inv-info-block { padding: 28px 32px; }
+    .inv-info-block + .inv-info-block { border-left: 1px solid #EEF3FF; }
+    .inv-info-label { font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .inv-info-value { font-size: 15px; font-weight: 600; color: #1A2240; }
+    .inv-info-sub   { font-size: 12px; color: #64748B; margin-top: 3px; }
+
+    /* Table */
+    .inv-table { padding: 32px 32px 0; }
+    .inv-table table { width: 100%; border-collapse: collapse; }
+    .inv-table thead tr { border-bottom: 2px solid #EEF3FF; }
+    .inv-table th { font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.6px; padding: 0 0 14px; text-align: left; }
+    .inv-table th:last-child { text-align: right; }
+    .inv-table td { padding: 16px 0; border-bottom: 1px solid #F8FBFF; font-size: 14px; color: #374151; vertical-align: top; }
+    .inv-table td:last-child { text-align: right; font-weight: 600; color: #1A2240; }
+    .inv-table tr:last-child td { border-bottom: none; }
+    .item-desc { font-weight: 600; color: #1A2240; margin-bottom: 3px; }
+    .item-sub  { font-size: 12px; color: #94A3B8; }
+
+    /* Totals */
+    .inv-totals { padding: 0 32px 32px; }
+    .inv-totals-inner { margin-left: auto; max-width: 320px; }
+    .tot-row { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; color: #64748B; }
+    .tot-row.discount { color: #10B981; font-weight: 500; }
+    .tot-row.tax { color: #F59E0B; font-weight: 500; }
+    .tot-row.total {
+      font-size: 18px; font-weight: 800; color: #1A2240;
+      border-top: 2px solid #EEF3FF; margin-top: 8px; padding-top: 16px;
+    }
+
+    /* Payments */
+    .inv-payments { margin: 0 32px 32px; background: #F8FBFF; border-radius: 14px; padding: 20px 24px; }
+    .inv-payments h4 { font-size: 13px; font-weight: 700; color: #1A2240; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .pay-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #EEF3FF; font-size: 13px; }
+    .pay-row:last-child { border-bottom: none; }
+    .pay-method { display: inline-flex; align-items: center; gap: 6px; background: white; border-radius: 6px; padding: 3px 10px; font-weight: 600; font-size: 12px; color: #4F7FFF; border: 1px solid #E2EAF8; }
+    .pay-amount { font-weight: 700; color: #10B981; }
+    .pay-date { color: #94A3B8; font-size: 11px; }
+
+    /* Footer */
+    .inv-footer { background: #F8FBFF; padding: 24px 32px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #EEF3FF; }
+    .inv-footer-note { font-size: 12px; color: #94A3B8; }
+    .inv-footer-brand { font-size: 13px; font-weight: 700; color: #4F7FFF; }
+
+    @media print {
+      .print-actions { display: none; }
+      .page-wrap { margin: 0; padding: 0; max-width: 100%; }
+      .invoice-card { box-shadow: none; border-radius: 0; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="print-actions">
+  <div class="brand">
+    <div class="icon"><i class="fas fa-hospital-user" style="color:white;font-size:15px;"></i></div>
+    SmartHospital
+  </div>
+  <div style="display:flex;align-items:center;">
+    <a href="javascript:history.back()" class="back-btn"><i class="fas fa-arrow-left" style="margin-right:6px;"></i>Back</a>
+    <button class="print-btn" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <div class="invoice-card">
+
+    <!-- HEADER -->
+    <div class="inv-header">
+      <div class="inv-brand">
+        <div class="name"><i class="fas fa-hospital-user" style="margin-right:10px;color:#4F7FFF;"></i>SmartHospital</div>
+        <div class="sub">Management System</div>
+        <div class="addr">
+          123, Healthcare Avenue, New Delhi<br>
+          India — 110001<br>
+          info@smarthospital.com | +91 98765 43210
+        </div>
+      </div>
+      <div class="inv-meta">
+        <div class="invoice-label">Invoice</div>
+        <div class="invoice-num">{{ bill.invoice_number }}</div>
+        <div><span class="inv-status-badge status-{{ bill.status }}">{{ bill.status }}</span></div>
+        <div style="margin-top:16px;font-size:12px;color:rgba(255,255,255,0.5);">
+          <div>Issued: <strong style="color:white;">{{ bill.created_at|date:"d M Y" }}</strong></div>
+          <div>Due: <strong style="color:white;">{{ bill.due_date|date:"d M Y" }}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFO ROW -->
+    <div class="inv-info">
+      <div class="inv-info-block">
+        <div class="inv-info-label"><i class="fas fa-user" style="margin-right:5px;"></i>Patient</div>
+        <div class="inv-info-value">{{ bill.appointment.patient.user.get_full_name|default:bill.appointment.patient.user.username }}</div>
+        <div class="inv-info-sub">{{ bill.appointment.patient.user.email }}</div>
+      </div>
+      <div class="inv-info-block">
+        <div class="inv-info-label"><i class="fas fa-user-md" style="margin-right:5px;"></i>Attending Doctor</div>
+        <div class="inv-info-value">Dr. {{ bill.appointment.doctor.user.get_full_name|default:bill.appointment.doctor.user.username }}</div>
+        <div class="inv-info-sub">{{ bill.appointment.doctor.specialization }}</div>
+      </div>
+      <div class="inv-info-block">
+        <div class="inv-info-label"><i class="fas fa-calendar" style="margin-right:5px;"></i>Appointment</div>
+        <div class="inv-info-value">{{ bill.appointment.date }}</div>
+        <div class="inv-info-sub">{{ bill.appointment.time }} · {{ bill.appointment.appointment_type }}</div>
+      </div>
+    </div>
+
+    <!-- ITEMS TABLE -->
+    <div class="inv-table">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50%;">Description</th>
+            <th>Type</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="item-desc">Consultation Fee</div>
+              <div class="item-sub">{{ bill.appointment.appointment_type }} visit with Dr. {{ bill.appointment.doctor.user.username }}</div>
+            </td>
+            <td><span style="font-size:12px;background:#EEF3FF;color:#4F7FFF;padding:3px 10px;border-radius:6px;">Medical</span></td>
+            <td>${{ bill.consultation_fee }}</td>
+          </tr>
+          {% if bill.medicine_charges %}
+          <tr>
+            <td>
+              <div class="item-desc">Medicines & Pharmacy</div>
+              <div class="item-sub">Prescribed medicines and consumables</div>
+            </td>
+            <td><span style="font-size:12px;background:#ECFDF5;color:#10B981;padding:3px 10px;border-radius:6px;">Pharmacy</span></td>
+            <td>${{ bill.medicine_charges }}</td>
+          </tr>
+          {% endif %}
+          {% if bill.other_charges %}
+          <tr>
+            <td>
+              <div class="item-desc">Other Charges</div>
+              <div class="item-sub">Lab tests, diagnostics & facility charges</div>
+            </td>
+            <td><span style="font-size:12px;background:#FFF7ED;color:#F59E0B;padding:3px 10px;border-radius:6px;">Other</span></td>
+            <td>${{ bill.other_charges }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TOTALS -->
+    <div class="inv-totals">
+      <div class="inv-totals-inner">
+        {% with subtotal=bill.consultation_fee|add:bill.medicine_charges|add:bill.other_charges %}
+        <div class="tot-row"><span>Subtotal</span><span>${{ subtotal }}</span></div>
+        {% if bill.discount %}
+        <div class="tot-row discount"><span><i class="fas fa-tag" style="margin-right:4px;"></i>Discount</span><span>−${{ bill.discount }}</span></div>
+        {% endif %}
+        {% if bill.tax_rate %}
+        <div class="tot-row tax"><span>Tax ({{ bill.tax_rate }}%)</span><span>+${% widthratio bill.tax_rate 100 subtotal %}</span></div>
+        {% endif %}
+        {% endwith %}
+        <div class="tot-row total"><span>Total Amount</span><span>${{ bill.total_amount }}</span></div>
+      </div>
+    </div>
+
+    <!-- PAYMENT HISTORY -->
+    {% if bill.payments.all %}
+    <div class="inv-payments">
+      <h4><i class="fas fa-history" style="margin-right:8px;color:#4F7FFF;"></i>Payment History</h4>
+      {% for payment in bill.payments.all %}
+      <div class="pay-row">
+        <div>
+          <span class="pay-method"><i class="fas fa-credit-card"></i>{{ payment.payment_method }}</span>
+          {% if payment.transaction_id %}
+            <span style="font-size:11px;color:#94A3B8;margin-left:8px;">TXN: {{ payment.transaction_id }}</span>
+          {% endif %}
+        </div>
+        <div style="text-align:right;">
+          <div class="pay-amount">${{ payment.amount_paid }}</div>
+          <div class="pay-date">{{ payment.payment_date|date:"d M Y, H:i" }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- FOOTER -->
+    <div class="inv-footer">
+      <div class="inv-footer-note">
+        <i class="fas fa-info-circle" style="margin-right:4px;"></i>
+        This is a computer-generated invoice and does not require a signature.
+      </div>
+      <div class="inv-footer-brand">SmartHospital &copy; {{ bill.created_at|date:"Y" }}</div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

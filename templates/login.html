@@ -1,0 +1,321 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — SmartHospital</title>
+  <meta name="description" content="Sign in to SmartHospital Management System"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    .auth-page {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1920&q=80') center/cover no-repeat fixed;
+      position: relative; padding: 40px 20px;
+    }
+    .auth-page::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(26,34,64,0.82) 0%, rgba(79,127,255,0.55) 100%);
+      z-index: 0;
+    }
+    .auth-container {
+      position: relative; z-index: 1; width: 100%; max-width: 950px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-radius: 24px; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+      animation: authSlideUp 0.6s cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes authSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .auth-visual {
+      position: relative; overflow: hidden;
+      background: url('https://images.unsplash.com/photo-1551076805-e1869033e561?w=600&h=800&fit=crop') center/cover no-repeat;
+      min-height: 560px;
+    }
+    .auth-visual::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(79,127,255,0.75) 0%, rgba(26,34,64,0.85) 100%);
+    }
+    .auth-visual-content {
+      position: relative; z-index: 1; padding: 48px 36px;
+      display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+      color: white;
+    }
+    .auth-visual-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+    .auth-visual-brand .brand-icon { width: 38px; height: 38px; font-size: 17px; background: rgba(255,255,255,0.2); }
+    .auth-visual-brand span { font-size: 17px; font-weight: 800; color: white; }
+    .auth-visual-text h2 { font-size: 30px; font-weight: 800; line-height: 1.2; margin-bottom: 14px; }
+    .auth-visual-text p { font-size: 14px; opacity: 0.8; line-height: 1.7; max-width: 300px; }
+    .auth-visual-features { margin-top: 32px; display: flex; flex-direction: column; gap: 14px; }
+    .auth-feature {
+      display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: rgba(255,255,255,0.9);
+    }
+    .auth-feature-icon {
+      width: 34px; height: 34px; background: rgba(255,255,255,0.15);
+      border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0; backdrop-filter: blur(4px);
+    }
+    .auth-visual-footer {
+      margin-top: auto; padding-top: 30px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .trust-avatars { display: flex; }
+    .trust-avatars img {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5);
+      margin-left: -8px; object-fit: cover;
+    }
+    .trust-avatars img:first-child { margin-left: 0; }
+    .trust-text { font-size: 12px; color: rgba(255,255,255,0.7); }
+    .trust-text strong { color: white; }
+
+    .auth-form-panel {
+      background: white; padding: 48px 40px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .auth-form-header { text-align: center; margin-bottom: 30px; }
+    .auth-form-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      background: linear-gradient(135deg, #4F7FFF, #8B5CF6);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px; color: white; font-size: 22px;
+      box-shadow: 0 6px 20px rgba(79,127,255,0.3);
+    }
+    .auth-form-header h2 { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .auth-form-header p { font-size: 13.5px; color: var(--text-muted); }
+    .auth-input-group { margin-bottom: 16px; position: relative; }
+    .auth-input-group label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .auth-input-wrap { position: relative; }
+    .auth-input-wrap i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: #B0BEC5; font-size: 14px; transition: color 0.2s;
+    }
+    .auth-input {
+      width: 100%; padding: 12px 14px 12px 42px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text);
+      outline: none; transition: all 0.25s; background: #F8FBFF;
+    }
+    .auth-input:focus {
+      border-color: var(--primary); background: white;
+      box-shadow: 0 0 0 4px rgba(79,127,255,0.1);
+    }
+    .auth-input:focus + i, .auth-input-wrap:focus-within i { color: var(--primary); }
+    .auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .auth-submit {
+      width: 100%; padding: 14px; margin-top: 8px;
+      background: linear-gradient(135deg, #4F7FFF 0%, #6B8EFF 50%, #8B5CF6 100%);
+      background-size: 200% auto; color: white;
+      border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all 0.3s; letter-spacing: 0.3px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .auth-submit:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(79,127,255,0.35);
+    }
+    .auth-divider {
+      display: flex; align-items: center; gap: 14px;
+      margin: 22px 0; color: var(--text-muted); font-size: 12px;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .auth-links { text-align: center; margin-top: 18px; font-size: 13px; color: var(--text-muted); }
+    .auth-links a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .auth-links a:hover { text-decoration: underline; }
+    .demo-box {
+      margin-top: 20px; padding: 14px 16px; background: #F0F5FF;
+      border-radius: 12px; border: 1px solid #DCE8FF;
+    }
+    .demo-box-title {
+      font-size: 10.5px; font-weight: 700; color: var(--primary);
+      text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;
+    }
+    .demo-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;
+    }
+    .demo-item:last-child { margin-bottom: 0; }
+    .demo-item .demo-role {
+      display: inline-flex; padding: 2px 8px; border-radius: 6px;
+      font-size: 10px; font-weight: 700; min-width: 55px; justify-content: center;
+    }
+    .demo-item .role-admin   { background: #F5F3FF; color: #8B5CF6; }
+    .demo-item .role-doctor  { background: #EEF3FF; color: #4F7FFF; }
+    .demo-item .role-patient { background: #ECFDF5; color: #10B981; }
+
+    .pwd-toggle {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; color: #B0BEC5; font-size: 14px; transition: color 0.2s;
+      background: none; border: none; padding: 4px;
+    }
+    .pwd-toggle:hover { color: var(--primary); }
+
+    @media (max-width: 768px) {
+      .auth-container { grid-template-columns: 1fr; max-width: 440px; }
+      .auth-visual { display: none; }
+      .auth-form-panel { padding: 36px 28px; }
+      .auth-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="auth-page">
+  <div class="auth-container">
+
+    <!-- LEFT VISUAL -->
+    <div class="auth-visual">
+      <div class="auth-visual-content">
+        <div>
+          <div class="auth-visual-brand">
+            <div class="brand-icon"><i class="fas fa-hospital-user"></i></div>
+            <span>SmartHospital</span>
+          </div>
+          <div class="auth-visual-text">
+            <h2>Welcome Back to SmartHospital</h2>
+            <p>Access your personalized dashboard, manage appointments, and stay connected with your healthcare team.</p>
+          </div>
+          <div class="auth-visual-features">
+            <div class="auth-feature">
+              <div class="auth-feature-icon"><i class="fas fa-calendar-check"></i></div>
+              Easy appointment booking
+            </div>
+            <div class="auth-feature">
+              <div class="auth-feature-icon"><i class="fas fa-file-medical"></i></div>
+              Digital prescriptions & records
+            </div>
+            <div class="auth-feature">
+              <div class="auth-feature-icon"><i class="fas fa-shield-alt"></i></div>
+              Secure, role-based access
+            </div>
+          </div>
+        </div>
+        <div class="auth-visual-footer">
+          <div class="trust-avatars">
+            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=60&h=60&fit=crop&crop=face" alt=""/>
+            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=60&h=60&fit=crop&crop=face" alt=""/>
+            <img src="https://images.unsplash.com/photo-1594824476967-48c8b964d8ba?w=60&h=60&fit=crop&crop=face" alt=""/>
+          </div>
+          <div class="trust-text"><strong>100K+</strong> patients served</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM -->
+    <div class="auth-form-panel">
+      <div class="auth-form-header">
+        <div class="auth-form-icon"><i class="fas fa-lock"></i></div>
+        <h2>Sign In</h2>
+        <p>Enter your credentials to continue</p>
+      </div>
+
+      <form id="login-form" onsubmit="doLogin(event)">
+        <div class="auth-input-group">
+          <label>Username</label>
+          <div class="auth-input-wrap">
+            <input id="username" type="text" class="auth-input" placeholder="Enter your username" required autocomplete="username"/>
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+        <div class="auth-input-group">
+          <label>Password</label>
+          <div class="auth-input-wrap">
+            <input id="password" type="password" class="auth-input" placeholder="Enter your password" required autocomplete="current-password" style="padding-right:42px;"/>
+            <i class="fas fa-lock"></i>
+            <button type="button" class="pwd-toggle" onclick="togglePwd()"><i class="fas fa-eye" id="pwd-icon"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="auth-submit" id="login-btn">
+          <span id="login-btn-text">Sign In</span> <i class="fas fa-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="auth-links">
+        Don't have an account? <a href="/register/">Create account</a>
+      </div>
+      <div class="auth-links" style="margin-top:6px;">
+        <a href="/"><i class="fas fa-arrow-left" style="margin-right:4px;"></i> Back to home</a>
+      </div>
+
+      <div class="demo-box">
+        <div class="demo-box-title"><i class="fas fa-key" style="margin-right:4px;"></i> Demo Credentials</div>
+        <div class="demo-item"><span class="demo-role role-admin">Admin</span> admin / adminpassword</div>
+        <div class="demo-item"><span class="demo-role role-doctor">Doctor</span> himanshu / Admin</div>
+        <div class="demo-item"><span class="demo-role role-patient">Patient</span> Aryan / admin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/app.js' %}"></script>
+<script>
+if (getToken() && (getRole() || localStorage.getItem('is_superuser') === 'true')) {
+  if (localStorage.getItem('is_superuser') === 'true') {
+    window.location.href = '/dashboard/admin/';
+  } else {
+    const role = getRole();
+    window.location.href = role === 'patient' ? '/dashboard/patient/' : role === 'doctor' ? '/dashboard/doctor/' : '/dashboard/admin/';
+  }
+}
+
+function togglePwd() {
+  const input = document.getElementById('password');
+  const icon  = document.getElementById('pwd-icon');
+  input.type  = input.type === 'password' ? 'text' : 'password';
+  icon.className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  const text = document.getElementById('login-btn-text');
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  btn.disabled = true;
+  text.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+
+  try {
+    const res = await fetch('/api/token/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    if (!res.ok) {
+      showToast('Invalid username or password', 'error');
+      btn.disabled = false; text.textContent = 'Sign In'; return;
+    }
+    const tokens = await res.json();
+    setSession(tokens);
+    const meRes = await fetch('/api/accounts/me/', { headers: { 'Authorization': `Bearer ${tokens.access}` } });
+    const me = await meRes.json();
+    localStorage.setItem('role', me.role);
+    localStorage.setItem('username', me.username);
+    localStorage.setItem('is_superuser', String(me.is_superuser));
+    showToast(`Welcome back, ${me.username}!`, 'success');
+    setTimeout(() => {
+      if (me.is_superuser) {
+        window.location.href = '/dashboard/admin/';
+      } else {
+        const routes = { patient: '/dashboard/patient/', doctor: '/dashboard/doctor/', admin: '/dashboard/admin/' };
+        window.location.href = routes[me.role] || '/';
+      }
+    }, 800);
+  } catch (err) {
+    showToast('Connection error. Please try again.', 'error');
+    btn.disabled = false; text.textContent = 'Sign In';
+  }
+}
+</script>
+</body>
+</html>

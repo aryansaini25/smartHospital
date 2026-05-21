@@ -1,0 +1,286 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — SmartHospital</title>
+  <meta name="description" content="Create your SmartHospital account"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    .auth-page {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: url('https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=1920&q=80') center/cover no-repeat fixed;
+      position: relative; padding: 40px 20px;
+    }
+    .auth-page::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(26,34,64,0.82) 0%, rgba(79,127,255,0.55) 100%);
+      z-index: 0;
+    }
+    .auth-container {
+      position: relative; z-index: 1; width: 100%; max-width: 1000px;
+      display: grid; grid-template-columns: 1fr 1.1fr;
+      border-radius: 24px; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+      animation: authSlideUp 0.6s cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes authSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .auth-visual {
+      position: relative; overflow: hidden;
+      background: url('https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=600&h=800&fit=crop') center/cover no-repeat;
+      min-height: 600px;
+    }
+    .auth-visual::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(79,127,255,0.75) 0%, rgba(26,34,64,0.85) 100%);
+    }
+    .auth-visual-content {
+      position: relative; z-index: 1; padding: 48px 36px;
+      display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+      color: white;
+    }
+    .auth-visual-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+    .auth-visual-brand .brand-icon { width: 38px; height: 38px; font-size: 17px; background: rgba(255,255,255,0.2); }
+    .auth-visual-brand span { font-size: 17px; font-weight: 800; color: white; }
+    .auth-visual-text h2 { font-size: 28px; font-weight: 800; line-height: 1.2; margin-bottom: 14px; }
+    .auth-visual-text p { font-size: 14px; opacity: 0.8; line-height: 1.7; max-width: 300px; }
+    .auth-visual-roles { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
+    .role-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px; border-radius: 14px;
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.15); transition: all 0.25s;
+    }
+    .role-card:hover { background: rgba(255,255,255,0.18); transform: translateX(6px); }
+    .role-card-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .role-card h4 { font-size: 14px; font-weight: 700; color: white; margin-bottom: 2px; }
+    .role-card p { font-size: 11.5px; color: rgba(255,255,255,0.65); margin: 0; }
+
+    .auth-form-panel {
+      background: white; padding: 44px 38px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .auth-form-header { text-align: center; margin-bottom: 26px; }
+    .auth-form-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      background: linear-gradient(135deg, #10B981, #34D399);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px; color: white; font-size: 22px;
+      box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+    }
+    .auth-form-header h2 { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .auth-form-header p { font-size: 13.5px; color: var(--text-muted); }
+    .auth-input-group { margin-bottom: 14px; position: relative; }
+    .auth-input-group label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .auth-input-wrap { position: relative; }
+    .auth-input-wrap i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: #B0BEC5; font-size: 14px; transition: color 0.2s;
+    }
+    .auth-input {
+      width: 100%; padding: 12px 14px 12px 42px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text);
+      outline: none; transition: all 0.25s; background: #F8FBFF;
+    }
+    .auth-input:focus {
+      border-color: var(--primary); background: white;
+      box-shadow: 0 0 0 4px rgba(79,127,255,0.1);
+    }
+    .auth-input:focus + i, .auth-input-wrap:focus-within i { color: var(--primary); }
+    .auth-select {
+      width: 100%; padding: 12px 14px 12px 42px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text);
+      outline: none; transition: all 0.25s; background: #F8FBFF;
+      cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+    }
+    .auth-select:focus {
+      border-color: var(--primary); background-color: white;
+      box-shadow: 0 0 0 4px rgba(79,127,255,0.1);
+    }
+    .auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .auth-submit {
+      width: 100%; padding: 14px; margin-top: 8px;
+      background: linear-gradient(135deg, #10B981 0%, #34D399 50%, #4F7FFF 100%);
+      background-size: 200% auto; color: white;
+      border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all 0.3s; letter-spacing: 0.3px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .auth-submit:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+    }
+    .auth-links { text-align: center; margin-top: 16px; font-size: 13px; color: var(--text-muted); }
+    .auth-links a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .auth-links a:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .auth-container { grid-template-columns: 1fr; max-width: 440px; }
+      .auth-visual { display: none; }
+      .auth-form-panel { padding: 36px 28px; }
+      .auth-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="auth-page">
+  <div class="auth-container">
+
+    <!-- LEFT VISUAL -->
+    <div class="auth-visual">
+      <div class="auth-visual-content">
+        <div>
+          <div class="auth-visual-brand">
+            <div class="brand-icon"><i class="fas fa-hospital-user"></i></div>
+            <span>SmartHospital</span>
+          </div>
+          <div class="auth-visual-text">
+            <h2>Join SmartHospital Today</h2>
+            <p>Create your account and access a complete healthcare management platform tailored to your role.</p>
+          </div>
+          <div class="auth-visual-roles">
+            <div class="role-card" style="background:rgba(16,185,129,0.25);border-color:rgba(16,185,129,0.3);">
+              <div class="role-card-icon" style="background:rgba(16,185,129,0.25);color:#34D399;"><i class="fas fa-user-injured"></i></div>
+              <div><h4>Patient Portal</h4><p>Book appointments & track your health history</p></div>
+            </div>
+            <div style="margin-top:10px;font-size:12px;opacity:0.6;font-style:italic;padding-left:10px;">
+              * Note: Doctor accounts are managed by administration.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM -->
+    <div class="auth-form-panel">
+      <div class="auth-form-header">
+        <div class="auth-form-icon" style="background:linear-gradient(135deg, #4F7FFF, #6BA3FF);box-shadow: 0 6px 20px rgba(79,127,255,0.3);"><i class="fas fa-user-injured"></i></div>
+        <h2>Patient Registration</h2>
+        <p>Join our community for better healthcare</p>
+      </div>
+
+      <form id="reg-form" onsubmit="doRegister(event)">
+        <div class="auth-row">
+          <div class="auth-input-group">
+            <label>Username</label>
+            <div class="auth-input-wrap">
+              <input id="reg-username" type="text" class="auth-input" placeholder="Choose a username" required/>
+              <i class="fas fa-user"></i>
+            </div>
+          </div>
+          <div class="auth-input-group">
+            <label>Email</label>
+            <div class="auth-input-wrap">
+              <input id="reg-email" type="email" class="auth-input" placeholder="your@email.com" required/>
+              <i class="fas fa-envelope"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-input-group">
+          <label>Password</label>
+          <div class="auth-input-wrap">
+            <input id="reg-password" type="password" class="auth-input" placeholder="Create a strong password" required/>
+            <i class="fas fa-lock"></i>
+          </div>
+        </div>
+
+        <div class="auth-row">
+          <div class="auth-input-group">
+            <label>Phone</label>
+            <div class="auth-input-wrap">
+              <input id="reg-phone" type="tel" class="auth-input" placeholder="+61 450 636 538"/>
+              <i class="fas fa-phone"></i>
+            </div>
+          </div>
+          <div class="auth-input-group">
+            <label>Gender</label>
+            <div class="auth-input-wrap">
+              <select id="reg-gender" class="auth-select">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+              <i class="fas fa-venus-mars"></i>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="auth-submit" id="reg-btn">
+          <span id="reg-btn-text">Create Account</span> <i class="fas fa-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="auth-links">
+        Already have an account? <a href="/login/">Sign in</a>
+      </div>
+      <div class="auth-links" style="margin-top:6px;">
+        <a href="/"><i class="fas fa-arrow-left" style="margin-right:4px;"></i> Back to home</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/app.js' %}"></script>
+<script>
+async function doRegister(e) {
+  e.preventDefault();
+  const btn = document.getElementById('reg-btn');
+  const txt = document.getElementById('reg-btn-text');
+  btn.disabled = true;
+  txt.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+
+  const payload = {
+    username: document.getElementById('reg-username').value.trim(),
+    email:    document.getElementById('reg-email').value.trim(),
+    password: document.getElementById('reg-password').value,
+    role:     'patient', // Enforced on backend too
+    phone:    document.getElementById('reg-phone').value || null,
+    gender:   document.getElementById('reg-gender').value || null,
+  };
+
+  try {
+    const res = await fetch('/api/accounts/register/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast('Account created successfully! Redirecting...', 'success');
+      setTimeout(() => window.location.href = '/login/', 1200);
+    } else {
+      const errors = Object.values(data).flat().join(' ');
+      showToast(errors || 'Registration failed', 'error');
+      btn.disabled = false; txt.textContent = 'Create Account';
+    }
+  } catch {
+    showToast('Connection error. Please try again.', 'error');
+    btn.disabled = false; txt.textContent = 'Create Account';
+  }
+}
+</script>
+</body>
+</html>

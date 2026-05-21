@@ -1,0 +1,506 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Doctor Dashboard — SmartHospital{% endblock %}
+{% block page_title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="tab-overview">  <i class="fas fa-th-large"></i>      Overview</button>
+  <button class="tab-btn"        data-tab="tab-profile">   <i class="fas fa-user-md"></i>       Profile</button>
+  <button class="tab-btn"        data-tab="tab-appts">     <i class="fas fa-calendar-check"></i> Appointments</button>
+  <button class="tab-btn"        data-tab="tab-avail">     <i class="fas fa-clock"></i>          Availability</button>
+  <button class="tab-btn"        data-tab="tab-rx">        <i class="fas fa-prescription"></i>   Prescriptions</button>
+  <button class="tab-btn"        data-tab="tab-billing">   <i class="fas fa-file-invoice-dollar"></i> Billing</button>
+</div>
+
+<!-- ===== OVERVIEW ===== -->
+<div class="tab-pane active" id="tab-overview">
+  <div class="welcome-banner">
+    <h2>Welcome, Dr. <span id="dr-overview-name">—</span> 🩺</h2>
+    <p>Manage your appointments, write prescriptions, and set your availability — all from one place.</p>
+    <div class="welcome-actions">
+      <button class="btn-primary-custom" onclick="document.querySelector('[data-tab=tab-appts]').click()">
+        <i class="fas fa-calendar-check"></i> View Appointments
+      </button>
+      <button class="btn-outline" style="color:white;border-color:rgba(255,255,255,0.6);" onclick="document.querySelector('[data-tab=tab-avail]').click()">
+        <i class="fas fa-clock"></i> Set Availability
+      </button>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-calendar-check"></i></div><div><div class="stat-label">Total Appointments</div><div class="stat-value" id="dr-stat-total">—</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-hourglass-half"></i></div><div><div class="stat-label">Pending</div><div class="stat-value" id="dr-stat-pending">—</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div><div class="stat-label">Completed</div><div class="stat-value" id="dr-stat-completed">—</div></div></div>
+    <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-prescription"></i></div><div><div class="stat-label">Prescriptions</div><div class="stat-value" id="dr-stat-rx">—</div></div></div>
+  </div>
+  <div class="card-box">
+    <div class="card-header">
+      <span class="card-title"><i class="fas fa-calendar-day" style="color:#4F7FFF;margin-right:8px;"></i>Today's Appointments</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="dr-overview-appts"><tr><td colspan="5"><div class="spinner"></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div class="tab-pane" id="tab-profile">
+  <div class="profile-card">
+    <div class="profile-avatar" id="dr-profile-avatar">D</div>
+    <div>
+      <div class="profile-name" id="dr-profile-name">Loading...</div>
+      <div class="profile-role">Doctor</div>
+    </div>
+  </div>
+  <div class="profile-info-grid">
+    <div class="info-item"><div class="info-item-label">Department</div><div class="info-item-value" id="dr-dept">—</div></div>
+    <div class="info-item"><div class="info-item-label">Specialization</div><div class="info-item-value" id="dr-spec">—</div></div>
+    <div class="info-item"><div class="info-item-label">Experience</div><div class="info-item-value" id="dr-exp">—</div></div>
+    <div class="info-item"><div class="info-item-label">Consultation Fee</div><div class="info-item-value" id="dr-fee">—</div></div>
+  </div>
+  <div class="card-box" style="margin-top:20px; max-width: 400px;">
+    <div class="card-header"><span class="card-title"><i class="fas fa-signal"></i> Current Status</span></div>
+    <div class="card-body">
+      <select id="dr-status-select" class="form-control" onchange="updateDrStatus(this.value)">
+        <option value="Available">Available</option>
+        <option value="Busy">Busy</option>
+        <option value="In Surgery">In Surgery</option>
+        <option value="On Leave">On Leave</option>
+        <option value="Offline">Offline</option>
+      </select>
+    </div>
+  </div>
+  <div class="card-box" style="margin-top:20px;">
+    <div class="card-header"><span class="card-title">Availability Slots</span></div>
+    <div class="card-body" id="dr-avail-slots">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APPOINTMENTS ===== -->
+<div class="tab-pane" id="tab-appts">
+  <div class="card-box">
+    <div class="card-header">
+      <span class="card-title"><i class="fas fa-calendar-check" style="color:#4F7FFF;margin-right:8px;"></i>My Appointments</span>
+      <button class="btn-sm blue" onclick="loadDrAppts()"><i class="fas fa-sync-alt"></i> Refresh</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Patient</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="dr-appts-body"><tr><td colspan="6"><div class="spinner"></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AVAILABILITY ===== -->
+<div class="tab-pane" id="tab-avail">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" class="avail-grid">
+    <div class="card-box">
+      <div class="card-header"><span class="card-title"><i class="fas fa-plus-circle" style="color:#4F7FFF;margin-right:8px;"></i>Add Availability</span></div>
+      <div class="card-body">
+        <form onsubmit="addAvailability(event)">
+          <div class="form-group">
+            <label class="form-label">Day of Week</label>
+            <select id="avail-day" class="form-control" required>
+              <option value="">Select day</option>
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Start Time</label>
+              <input id="avail-start" type="time" class="form-control" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">End Time</label>
+              <input id="avail-end" type="time" class="form-control" required/>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary-custom" id="avail-btn">
+            <i class="fas fa-plus"></i> Add Slot
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="card-box">
+      <div class="card-header"><span class="card-title"><i class="fas fa-clock" style="color:#4F7FFF;margin-right:8px;"></i>Current Schedule</span></div>
+      <div class="card-body" id="avail-list-container">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRESCRIPTIONS ===== -->
+<div class="tab-pane" id="tab-rx">
+  <div class="card-box">
+    <div class="card-header"><span class="card-title"><i class="fas fa-prescription" style="color:#4F7FFF;margin-right:8px;"></i>Write Prescription</span></div>
+    <div class="card-body" style="max-width:600px;">
+      <form onsubmit="submitPrescription(event)">
+        <div class="form-group">
+          <label class="form-label">Appointment ID</label>
+          <select id="rx-appt-select" class="form-control" required>
+            <option value="">— Select appointment —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Diagnosis</label>
+          <textarea id="rx-diagnosis" class="form-control" rows="3" placeholder="Enter diagnosis..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Medicines</label>
+          <textarea id="rx-medicines" class="form-control" rows="3" placeholder="List medicines with dosage..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Doctor's Notes (optional)</label>
+          <textarea id="rx-notes" class="form-control" rows="2" placeholder="Additional notes..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary-custom" id="rx-btn">
+          <i class="fas fa-check"></i> Submit Prescription
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BILLING ===== -->
+<div class="tab-pane" id="tab-billing">
+  <div class="card-box" style="max-width:560px;">
+    <div class="card-header"><span class="card-title"><i class="fas fa-file-invoice-dollar" style="color:#4F7FFF;margin-right:8px;"></i>Generate Bill</span></div>
+    <div class="card-body">
+      <div style="background:#EEF3FF;border-radius:10px;padding:12px 16px;margin-bottom:20px;border:1px solid #C7D9F9;font-size:13px;color:#4F7FFF;">
+        <i class="fas fa-info-circle"></i> Consultation fee is automatically filled from your profile.
+      </div>
+      <form onsubmit="submitBill(event)">
+        <div class="form-group">
+          <label class="form-label">Appointment</label>
+          <select id="bill-appt-select" class="form-control" required>
+            <option value="">— Select appointment —</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Medicine Charges ($)</label>
+            <input id="bill-med" type="number" step="0.01" min="0" class="form-control" value="0" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Other Charges ($)</label>
+            <input id="bill-other" type="number" step="0.01" min="0" class="form-control" value="0" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Discount ($)</label>
+            <input id="bill-discount" type="number" step="0.01" min="0" class="form-control" value="0"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tax Rate (%)</label>
+            <input id="bill-tax" type="number" step="0.01" min="0" max="100" class="form-control" value="0"/>
+          </div>
+        </div>
+        <button type="submit" class="btn-success-custom" id="bill-btn">
+          <i class="fas fa-file-invoice"></i> Generate Invoice
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Record Payment Panel -->
+  <div class="card-box" style="max-width:560px;margin-top:24px;">
+    <div class="card-header"><span class="card-title"><i class="fas fa-credit-card" style="color:#10B981;margin-right:8px;"></i>Record Payment</span></div>
+    <div class="card-body">
+      <form onsubmit="recordPayment(event)">
+        <div class="form-group">
+          <label class="form-label">Bill ID</label>
+          <input id="pay-bill-id" type="number" class="form-control" placeholder="Enter Bill ID" required/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Amount Paid ($)</label>
+            <input id="pay-amount" type="number" step="0.01" min="0" class="form-control" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Method</label>
+            <select id="pay-method" class="form-control" required>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="UPI">UPI</option>
+              <option value="Online">Online</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Transaction ID (optional)</label>
+          <input id="pay-txn" type="text" class="form-control" placeholder="e.g. TXN123456"/>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn-primary-custom" id="pay-btn" style="background:linear-gradient(135deg,#10B981,#059669);">
+            <i class="fas fa-check"></i> Record Payment
+          </button>
+          <button type="button" class="btn-sm blue" onclick="openInvoice()">
+            <i class="fas fa-print"></i> Print Invoice
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let drAppointments = [];
+let drProfile = null;
+
+async function loadTabData(tab) {
+  if (tab === 'tab-overview')  loadDrOverview();
+  if (tab === 'tab-profile')   loadDrProfile();
+  if (tab === 'tab-appts')     loadDrAppts();
+  if (tab === 'tab-avail')     { loadDrAvailability(); loadDrProfile(); }
+  if (tab === 'tab-rx')        { loadDrAppts(); populateApptSelects(); }
+  if (tab === 'tab-billing')   { loadDrAppts(); populateApptSelects(); }
+}
+
+async function loadDrOverview() {
+  document.getElementById('dr-overview-name').textContent = getUser() || '—';
+  const res = await authFetch('/api/appointments/doctor/');
+  if (!res || !res.ok) return;
+  drAppointments = await res.json();
+  document.getElementById('dr-stat-total').textContent     = drAppointments.length;
+  document.getElementById('dr-stat-pending').textContent   = drAppointments.filter(a => a.status === 'pending').length;
+  document.getElementById('dr-stat-completed').textContent = drAppointments.filter(a => a.status === 'completed').length;
+  document.getElementById('dr-stat-rx').textContent        = drAppointments.filter(a => a.status === 'completed').length;
+  const tbody = document.getElementById('dr-overview-appts');
+  const today = new Date().toISOString().split('T')[0];
+  const todayAppts = drAppointments.filter(a => a.date === today);
+  if (!todayAppts.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-calendar-day"></i><p>No appointments today.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = todayAppts.map(a => `
+    <tr>
+      <td>Patient #${a.patient}</td>
+      <td>${a.date}</td><td>${a.time}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td>
+        <button class="btn-sm blue" onclick="prefillRx(${a.id})"><i class="fas fa-prescription"></i> Prescribe</button>
+        <button class="btn-sm green" onclick="prefillBill(${a.id})" style="margin-left:4px;"><i class="fas fa-file-invoice"></i> Bill</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function loadDrProfile() {
+  if (drProfile) { fillDrProfile(drProfile); return; }
+  const res = await authFetch('/api/doctors/me/');
+  if (!res || !res.ok) return;
+  drProfile = await res.json();
+  fillDrProfile(drProfile);
+  fillAvailabilitySlots(drProfile.availabilities || []);
+}
+
+function fillDrProfile(d) {
+  const init = (d.username || 'D').substring(0,2).toUpperCase();
+  document.getElementById('dr-profile-avatar').textContent = init;
+  document.getElementById('dr-profile-name').textContent   = d.username;
+  document.getElementById('dr-dept').textContent = d.department_name || '—';
+  document.getElementById('dr-spec').textContent = d.specialization || '—';
+  document.getElementById('dr-exp').textContent  = d.experience ? `${d.experience} years` : '—';
+  document.getElementById('dr-fee').textContent  = d.consultation_fee ? `$${d.consultation_fee}` : '—';
+  const statusSelect = document.getElementById('dr-status-select');
+  if (statusSelect && d.status) statusSelect.value = d.status;
+}
+
+async function updateDrStatus(status) {
+  const res = await authFetch('/api/doctors/me/status/', {
+    method: 'PATCH',
+    body: JSON.stringify({ status })
+  });
+  if (res && res.ok) {
+    showToast(`Status updated to ${status}`, 'success');
+    drProfile = null;
+  } else {
+    showToast('Failed to update status', 'error');
+  }
+}
+
+function fillAvailabilitySlots(slots) {
+  const el = document.getElementById('dr-avail-slots');
+  if (!slots.length) { el.innerHTML = `<div class="empty-state"><i class="fas fa-clock"></i><p>No availability slots added yet.</p></div>`; return; }
+  el.innerHTML = slots.map(s => `<span class="avail-tag"><i class="fas fa-calendar-day"></i> ${s.day}: ${s.start_time} – ${s.end_time}</span>`).join('');
+}
+
+async function loadDrAppts() {
+  const tbody = document.getElementById('dr-appts-body');
+  if (tbody) tbody.innerHTML = `<tr><td colspan="6"><div class="spinner"></div></td></tr>`;
+  const res = await authFetch('/api/appointments/doctor/');
+  if (!res || !res.ok) return;
+  drAppointments = await res.json();
+  populateApptSelects();
+  if (tbody) {
+    if (!drAppointments.length) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fas fa-calendar"></i><p>No appointments yet.</p></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = drAppointments.map(a => `
+      <tr>
+        <td>${a.appointment_id || '#'+a.id}</td>
+        <td>Patient #${a.patient}</td>
+        <td>${a.date}</td><td>${a.time}</td>
+        <td>
+          ${statusBadge(a.status)}<br>
+          <span style="font-size:11px;color:#64748B;">${a.appointment_type}</span>
+        </td>
+        <td>
+          ${a.queue_token ? `
+            <div style="font-size:12px;font-weight:700;background:#E2EAF8;color:#4F7FFF;padding:4px 8px;border-radius:4px;display:inline-block;margin-bottom:4px;">
+              <i class="fas fa-ticket-alt"></i> Token #${a.queue_token.token_number}
+              <span style="color:#64748B;font-weight:400;margin-left:4px;">(${a.queue_token.status})</span>
+            </div><br>
+            <button class="btn-sm" style="background:#8B5CF6;color:white;margin-bottom:4px;" onclick="advanceQueue(${a.queue_token.id}, '${a.queue_token.status}')">
+              <i class="fas fa-step-forward"></i> Queue
+            </button><br>
+          ` : ''}
+          <button class="btn-sm blue" onclick="prefillRx(${a.id})"><i class="fas fa-prescription"></i> Rx</button>
+          <button class="btn-sm green" onclick="prefillBill(${a.id})" style="margin-left:4px;"><i class="fas fa-file-invoice"></i> Bill</button>
+        </td>
+      </tr>`).join('');
+  }
+}
+
+async function advanceQueue(tokenId, currentStatus) {
+  let nextStatus = 'In Progress';
+  if (currentStatus === 'Waiting') nextStatus = 'In Progress';
+  else if (currentStatus === 'In Progress') nextStatus = 'Completed';
+  else if (currentStatus === 'Completed') return;
+  
+  const res = await authFetch('/api/appointments/queue/update/' + tokenId + '/', {
+    method: 'PATCH',
+    body: JSON.stringify({ status: nextStatus })
+  });
+  if (res && res.ok) {
+    showToast('Queue status updated to ' + nextStatus, 'success');
+    loadDrAppts();
+  }
+}
+
+function populateApptSelects() {
+  const opts = `<option value="">— Select appointment —</option>` +
+    drAppointments.map(a => `<option value="${a.id}">Appt #${a.id} — Patient #${a.patient} (${a.date})</option>`).join('');
+  ['rx-appt-select','bill-appt-select'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = opts;
+  });
+}
+
+function prefillRx(id)   { document.querySelector('[data-tab="tab-rx"]').click();      setTimeout(() => document.getElementById('rx-appt-select').value = id, 100); }
+function prefillBill(id) { document.querySelector('[data-tab="tab-billing"]').click(); setTimeout(() => document.getElementById('bill-appt-select').value = id, 100); }
+
+async function loadDrAvailability() {
+  const container = document.getElementById('avail-list-container');
+  await loadDrProfile();
+  if (drProfile) fillAvailabilitySlots(drProfile.availabilities || []);
+}
+
+async function addAvailability(e) {
+  e.preventDefault();
+  const btn = document.getElementById('avail-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+  const payload = {
+    day:        document.getElementById('avail-day').value,
+    start_time: document.getElementById('avail-start').value,
+    end_time:   document.getElementById('avail-end').value,
+  };
+  const res = await authFetch('/api/doctors/availability/add/', { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast('Availability slot added!', 'success');
+    drProfile = null; // force refresh
+    e.target.reset();
+    await loadDrProfile();
+  } else {
+    const err = await res?.json();
+    showToast(Object.values(err||{}).flat().join(' ') || 'Failed to add slot', 'error');
+  }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-plus"></i> Add Slot';
+}
+
+async function submitPrescription(e) {
+  e.preventDefault();
+  const btn = document.getElementById('rx-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+  const apptId = document.getElementById('rx-appt-select').value;
+  const payload = {
+    diagnosis: document.getElementById('rx-diagnosis').value,
+    medicines: document.getElementById('rx-medicines').value,
+    notes:     document.getElementById('rx-notes').value,
+  };
+  const res = await authFetch(`/api/appointments/prescription/create/${apptId}/`, { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast('Prescription submitted! Appointment marked as completed.', 'success');
+    e.target.reset(); drAppointments = []; await loadDrAppts();
+  } else {
+    const err = await res?.json();
+    showToast(Object.values(err||{}).flat().join(' ') || 'Submission failed', 'error');
+  }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Submit Prescription';
+}
+
+async function submitBill(e) {
+  e.preventDefault();
+  const btn = document.getElementById('bill-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+  const apptId = document.getElementById('bill-appt-select').value;
+  const payload = {
+    medicine_charges: document.getElementById('bill-med').value,
+    other_charges:    document.getElementById('bill-other').value,
+    discount:         document.getElementById('bill-discount').value,
+    tax_rate:         document.getElementById('bill-tax').value,
+  };
+  const res = await authFetch(`/api/billing/create/${apptId}/`, { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    const bill = await res.json();
+    showToast(`Invoice ${bill.invoice_number} generated! Total: $${bill.total_amount}`, 'success');
+    // Pre-fill the Bill ID in the payment form
+    document.getElementById('pay-bill-id').value = bill.id;
+    e.target.reset();
+  } else {
+    const err = await res?.json();
+    showToast(Object.values(err||{}).flat().join(' ') || 'Failed to generate bill', 'error');
+  }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-file-invoice"></i> Generate Invoice';
+}
+
+async function recordPayment(e) {
+  e.preventDefault();
+  const btn = document.getElementById('pay-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Recording...';
+  const billId = document.getElementById('pay-bill-id').value;
+  const payload = {
+    amount_paid:    document.getElementById('pay-amount').value,
+    payment_method: document.getElementById('pay-method').value,
+    transaction_id: document.getElementById('pay-txn').value || null,
+  };
+  const res = await authFetch(`/api/billing/pay/${billId}/`, { method: 'POST', body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast('Payment recorded successfully!', 'success');
+    e.target.reset();
+  } else {
+    const err = await res?.json();
+    showToast(Object.values(err||{}).flat().join(' ') || 'Failed to record payment', 'error');
+  }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Record Payment';
+}
+
+function openInvoice() {
+  const billId = document.getElementById('pay-bill-id').value;
+  if (!billId) { showToast('Please enter a Bill ID first', 'error'); return; }
+  window.open(`/billing/invoice/${billId}/print/`, '_blank');
+}
+</script>
+{% endblock %}
